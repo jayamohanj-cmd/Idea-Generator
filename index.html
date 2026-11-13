@@ -1,175 +1,232 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Idea Generator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Nanum+Pen+Script&family=Libre+Franklin:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Nanum+Pen+Script&family=Libre+Franklin:wght@400;600;800;900&display=swap">
 <style>
-/* The whole page is a green self-healing cutting mat. Paper things (cards, strip, scraps) sit on it.
+/* Idea Generator v2, "cut paper on a dark mat". The mat is almost black so the paper does the talking.
+   Each move family is a sheet of coloured paper; the student's own words are cream strips glued on.
+   One idea is poster size. Tape is used once (the question card). Tilt is for scraps only.
    One committed look; every color is explicit, so it reads the same in light and dark settings. */
 :root{
   color-scheme:light;
-  --mat:#2E6A50; --mat-deep:#245841; --mat-line:#4F8C70; --mat-major:#79B395; --chalk:#E7F3EC;
-  --paper:#F7F3E8; --paper-edge:#D9D2BF; --ink:#1E1E1C; --graphite:#3E3E3B; --pencil-ph:#A6A08F; --tape:rgba(232,214,170,.85);
+  --mat:#10231B; --grid:#1D3A2E; --grid2:#2A5140; --dim:#5F8C77; --chalk:#A9C7B8;
+  --cream:#F6F0E0; --card:#FFFDF6; --ink:#17171A; --soft:#5A574E; --pencil-ph:#A6A08F;
+  --yellow:#F5BE1B; --red:#EE4F2C; --blue:#7DA7F2; --green:#18A56B; --pink:#F2A7B5;
+  --tape:rgba(232,214,170,.92); --hi:#F5BE1B; --fam:#F5BE1B;
   --f-sten:"Saira Stencil One",Impact,sans-serif; --f-pen:"Nanum Pen Script","Comic Sans MS",cursive; --f-body:"Libre Franklin","Segoe UI",system-ui,sans-serif;
   --gut:max(16px, env(safe-area-inset-left, 0px));
 }
 *{box-sizing:border-box}
 html,body{background:var(--mat); color:var(--ink)}
 body{margin:0; min-height:100vh; font-family:var(--f-body); font-size:16px; line-height:1.5; overflow-x:hidden;
-  background-image:
-    linear-gradient(var(--mat-major) 1px, transparent 1px), linear-gradient(90deg, var(--mat-major) 1px, transparent 1px),
-    linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
-  background-size:190px 190px, 190px 190px, 38px 38px, 38px 38px; background-position:-1px 21px}
-h1,h2,h3,p,ul{margin:0}
-ul{padding:0; list-style:none}
-button{font:inherit; color:inherit; cursor:pointer}
-:focus-visible{outline:3px solid #FFE27A; outline-offset:3px}
-.ruler{position:absolute; top:5px; left:0; right:0; height:14px; display:flex; font:600 10px/1 var(--f-body); color:var(--mat-major); overflow:hidden; white-space:nowrap; pointer-events:none}
-.ruler span{flex:none; width:38px; padding-left:3px}
-.diag{position:fixed; inset:0; pointer-events:none; overflow:hidden}
-.diag::before,.diag::after{content:""; position:absolute; left:-20%; width:160%; height:1px; background:var(--mat-major); opacity:.6; transform:rotate(-30deg)}
-.diag::before{top:75%} .diag::after{top:135%}
+  background-image:linear-gradient(var(--grid2) 1px, transparent 1px), linear-gradient(90deg, var(--grid2) 1px, transparent 1px), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:200px 200px, 200px 200px, 40px 40px, 40px 40px; background-position:-1px 21px}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+ul,ol{padding:0; list-style:none}
+button,input{font:inherit; color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+:focus-visible{outline:3px solid #fff; outline-offset:3px}
+.ruler{position:absolute; top:5px; left:0; right:0; height:14px; display:flex; font:600 10px/1 var(--f-body); color:var(--grid2); overflow:hidden; white-space:nowrap; pointer-events:none}
+.ruler span{flex:none; width:40px; padding-left:3px}
+.diag{display:none}
 
-.wrap{position:relative; max-width:1180px; margin:0 auto; padding:34px var(--gut) 48px; display:grid;
-  grid-template-columns:190px minmax(0,370px) minmax(0,1fr); grid-template-areas:"brand brand brand" "deck card keep" "deck strip strip";
-  gap:30px 40px; align-items:start}
-.brand{grid-area:brand; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 18px}
-.brand h1{font:400 clamp(2rem,5vw,3.1rem)/1 var(--f-sten); color:var(--mat-major); letter-spacing:.05em}
-.brand p{font:400 1.5rem/1.1 var(--f-pen); color:var(--chalk)}
+.wrap{position:relative; max-width:1280px; margin:0 auto; padding:40px var(--gut) 100px; display:grid; grid-template-columns:270px minmax(0,1fr); gap:30px 34px; align-items:start}
+.brand{grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 22px}
+.brand h1{font:400 clamp(2.9rem,7.6vw,4.6rem)/.86 var(--f-sten); color:var(--cream); letter-spacing:.03em}
+.brand h1 b{font-weight:400; color:var(--yellow)}
+.brand p{font:400 clamp(1.5rem,3vw,1.9rem)/1 var(--f-pen); color:var(--chalk); padding-bottom:6px; max-width:12em}
+.zone{font:400 1rem/1 var(--f-sten); color:var(--dim); letter-spacing:.1em}
+.pen{font:400 1.4rem/1.12 var(--f-pen); color:var(--chalk)}
+.linkish{background:none; border:0; padding:4px 0; font:400 1.4rem/1.1 var(--f-pen); color:var(--chalk); text-decoration:underline; text-decoration-color:var(--dim); text-underline-offset:4px; text-align:left}
+.pull{font:400 1.15rem/1 var(--f-sten); letter-spacing:.07em; background:var(--cream); color:var(--ink); border:0; padding:13px 17px 11px; white-space:nowrap}
+.tool{font:900 .95rem/1 var(--f-body); background:var(--cream); color:var(--ink); border:0; padding:13px 16px}
+.tool.primary,.pull.primary{background:var(--yellow); color:var(--ink)}
+.pull:active,.tool:active{transform:translateY(2px)}
+.cut{filter:drop-shadow(0 14px 12px rgba(0,0,0,.5)); min-width:0}
 
-/* ---- the pile ---- */
-.deck{grid-area:deck; display:flex; flex-direction:column; gap:16px; align-items:flex-start; position:sticky; top:20px}
-.pile{position:relative; width:160px; height:216px; border:0; padding:0; background:none}
-.pile i{position:absolute; inset:0; border-radius:8px; background:var(--paper); border:1px solid var(--paper-edge);
-  background-image:repeating-linear-gradient(45deg, transparent 0 9px, rgba(46,106,80,.18) 9px 10px); box-shadow:0 2px 0 rgba(0,0,0,.2)}
-.pile i:nth-child(1){transform:translate(6px,8px) rotate(3deg)} .pile i:nth-child(2){transform:translate(3px,4px) rotate(1.4deg)}
-.pile b{position:absolute; inset:0; display:grid; place-items:center; font:400 2.6rem/1 var(--f-sten); color:rgba(46,106,80,.55)}
-.pile:hover i:last-of-type{transform:translateY(-3px)}
-.pull{font:400 1.3rem/1 var(--f-sten); letter-spacing:.06em; background:var(--paper); color:var(--mat); border:0; padding:13px 18px 11px; border-radius:4px; box-shadow:0 3px 0 rgba(0,0,0,.28)}
-.pull:active,.tool:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.28)}
-.left{font:400 1.35rem/1.1 var(--f-pen); color:var(--chalk)}
-.linkish{background:none; border:0; padding:0; font:400 1.35rem/1.1 var(--f-pen); color:var(--chalk); text-decoration:underline; text-decoration-color:var(--mat-major); text-underline-offset:4px; text-align:left}
-.how{font:400 1.3rem/1.15 var(--f-pen); color:var(--chalk); display:flex; flex-direction:column; gap:6px; border-top:1px dashed var(--mat-major); padding-top:12px; max-width:180px}
-.how b{font:400 1rem/1 var(--f-sten); color:var(--mat-major); letter-spacing:.06em}
+/* ---- your stuff: one taped index card that asks, and the scraps you answer with ---- */
+.stuff{display:flex; flex-direction:column; gap:20px; position:sticky; top:16px; min-width:0}
+.qcard{position:relative; transform:rotate(-1.5deg)}
+.qcard::before{content:""; position:absolute; z-index:1; width:92px; height:26px; top:-12px; left:50%; margin-left:-46px; transform:rotate(3deg); background:var(--tape)}
+.qcard > .in{background:var(--card); padding:22px 20px 16px; clip-path:polygon(0 1%, 99% 0, 100% 99%, 1.5% 100%)}
+.qcard .hint{display:flex; justify-content:space-between; gap:8px; font:400 1.35rem/1 var(--f-pen); color:#C9432A; margin-bottom:8px}
+.qcard h3{font:900 1.3rem/1.2 var(--f-body); margin-bottom:12px; text-wrap:balance}
+.kinds{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+.kinds button{font:600 .82rem/1 var(--f-body); background:none; border:1.5px solid var(--ink); border-radius:2px; padding:6px 8px}
+.kinds button[aria-pressed="true"]{background:var(--ink); color:var(--cream)}
+.qform{display:flex; gap:8px; align-items:flex-end}
+.qform input{flex:1; min-width:0; border:0; border-bottom:3px solid var(--ink); background:none; padding:0 2px; font:400 1.7rem/1.2 var(--f-pen); color:var(--ink); border-radius:0}
+.qform input::placeholder{color:var(--pencil-ph)}
+.qform input:focus{outline:none; background:#FFF1B8}
+.qform .pull{padding:10px 12px 8px; font-size:1rem; background:var(--ink); color:var(--cream)}
+.qcard .or{font:400 1.25rem/1 var(--f-pen); color:var(--soft); margin:12px 0 6px}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{appearance:none; font:400 .86rem/1.2 var(--f-body); color:var(--ink); background:none; border:1.5px solid var(--ink); border-radius:2px; padding:5px 8px; text-align:left}
+.chip:hover{background:var(--yellow)}
+.chip.on{background:var(--ink); color:var(--cream)}
+.qnav{display:flex; flex-direction:column; align-items:flex-start; margin-top:10px}
+.qnav .linkish{color:var(--ink); text-decoration-color:#B9B19C; font-size:1.3rem}
+.bits{display:flex; flex-wrap:wrap; gap:10px 12px; align-items:flex-start}
+.bit{display:flex; align-items:stretch; background:var(--cream); max-width:100%; clip-path:polygon(0 0, 100% 6%, 97% 100%, 2% 92%); transform:rotate(-2deg)}
+.bit:nth-child(4n+2){background:var(--yellow); transform:rotate(1.5deg); clip-path:polygon(2% 4%, 100% 0, 98% 94%, 0 100%)}
+.bit:nth-child(4n+3){transform:rotate(-.6deg); clip-path:polygon(0 8%, 98% 0, 100% 100%, 3% 96%)}
+.bit:nth-child(4n){background:var(--pink); transform:rotate(2deg); clip-path:polygon(1% 0, 100% 4%, 99% 100%, 0 95%)}
+.bit.on{background:var(--ink)} .bit.on .t,.bit.on .x{color:var(--cream)}
+.bit .t{background:none; border:0; padding:7px 4px 5px 12px; font:400 1.5rem/1 var(--f-pen); color:var(--ink); text-align:left; overflow-wrap:anywhere; min-width:0}
+.bit .x{background:none; border:0; padding:0 11px 0 6px; font:400 1.3rem/1 var(--f-pen); color:rgba(23,23,26,.6)}
 
-/* ---- the trigger card ---- */
-.cardslot{grid-area:card; min-width:0}
-.tcard{position:relative; background:var(--paper); border-radius:8px; padding:28px 26px 22px; transform:rotate(-1.8deg); box-shadow:0 12px 20px -8px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:10px}
-.tape{position:absolute; width:100px; height:28px; background:var(--tape); top:-13px; left:50%; transform:translateX(-50%) rotate(3deg);
-  clip-path:polygon(0 8%, 6% 0, 12% 10%, 18% 0, 25% 8%, 100% 0, 96% 50%, 100% 100%, 88% 92%, 80% 100%, 0 100%, 4% 50%)}
-.tcard .top{display:flex; justify-content:space-between; gap:10px; font:600 .8rem/1.2 var(--f-body); color:#77725F}
-.tcard .fam{color:var(--fam)}
-.tcard h2{font:400 clamp(2.5rem,6vw,3.3rem)/.95 var(--f-sten); color:var(--fam); letter-spacing:.01em; overflow-wrap:anywhere}
-.tcard .pl{font:800 1.2rem/1.2 var(--f-body)}
-.tcard .pl{margin-top:-4px}
-.demo{background:#EDF3EE; border:1px solid #CFDDD3; border-radius:6px; padding:10px 12px 8px;
-  background-image:linear-gradient(#D6E4DA 1px, transparent 1px), linear-gradient(90deg, #D6E4DA 1px, transparent 1px); background-size:14px 14px}
-.pair{display:grid; grid-template-columns:30% auto 1fr; align-items:center; gap:6px}
-.pair figure{margin:0; display:flex; flex-direction:column; align-items:center; gap:2px}
-.pair figcaption{font:600 .66rem/1 var(--f-body); letter-spacing:.08em; color:#6B675A}
-.pair svg{width:100%; height:auto; display:block; overflow:visible}
-.arrow{font:400 1.6rem/1 var(--f-sten); color:var(--fam)}
-.cap{font:400 1.45rem/1.05 var(--f-pen); color:var(--graphite); text-align:center; margin-top:4px}
-.lab{font:400 .95rem/1 var(--f-sten); letter-spacing:.08em; color:var(--fam); margin-bottom:6px}
-.tcard .ask{display:flex; flex-direction:column; gap:6px; list-style:none; padding:0; margin:0}
-.tcard .ask li{font-size:.97rem; color:#3A3934; padding-left:12px; border-left:3px solid var(--fam); line-height:1.35}
-.tcard .look{font-size:.82rem; color:#6B675A}
-.tcard .look b{color:#3A3934}
-.mini svg{width:100%; height:auto; display:block; margin:2px 0}
+/* ---- the dealt ideas: one poster-size sheet and two smaller ones ---- */
+.work{display:flex; flex-direction:column; gap:36px; min-width:0}
+.bar{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-bottom:20px}
+.bar .about{flex:1; min-width:180px}
+.hand{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:30px; align-items:start}
+.hand.empty{display:block}
+.side{display:flex; flex-direction:column; gap:28px; min-width:0}
+.icard{container-type:inline-size}
+.icard > .in{background:var(--fam); color:var(--ink); display:flex; flex-direction:column; position:relative}
+.icard svg{display:block; overflow:visible; height:auto; --shoe:#F6F0E0; --sole:#F6F0E0; --line:#17171A}
+.icard .fam{font:400 .95rem/1 var(--f-sten); letter-spacing:.12em; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.icard .nm{font-family:var(--f-sten); font-weight:400; line-height:.92; letter-spacing:.01em}
+.icard .pl{font:800 1rem/1.2 var(--f-body)}
+.wi{font-family:var(--f-body); text-wrap:pretty}
+.hw{font:400 1.25em/1 var(--f-pen); background:var(--cream); color:var(--ink); padding:2px 9px 0; letter-spacing:0; -webkit-box-decoration-break:clone; box-decoration-break:clone}
+.as{font:400 1.5rem/1.05 var(--f-pen)}
+.as b{font-weight:400}
+.as button{background:none; border:0; padding:0 4px; font:inherit; text-decoration:underline; text-underline-offset:3px}
+.acts{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.acts .tool{background:none; border:2.5px solid var(--ink); padding:10.5px 14px}
+.acts .tool.primary{background:var(--ink); color:var(--cream)}
+.borrow{font:400 1.3rem/1.05 var(--f-pen); background:var(--cream); padding:6px 10px 4px; align-self:flex-start}
+.hero > .in{padding:30px 34px 30px; gap:6px; min-height:520px; clip-path:polygon(0 1.2%, 98.6% 0, 100% 98%, 62% 100%, 1% 98.6%)}
+.hero .nm{font-size:min(4.3rem, 11.5cqw); margin-top:10px}
+.hero .wi{font-weight:900; font-size:min(2.5rem, 8.2cqw); line-height:1.34; letter-spacing:-.015em; margin-top:18px; max-width:15ch}
+.hero.mid .wi{font-size:min(2.05rem, 7cqw); max-width:19ch}
+.hero.long .wi{font-size:min(1.7rem, 6cqw); max-width:24ch}
+.hero svg{width:58%; margin:-4px -8px 4px auto; transform:rotate(-4deg)}
+.hero .as{margin-top:auto; padding-top:10px}
+.hero .acts{margin-top:8px}
+.sm > .in{padding:20px 22px 20px; gap:8px}
+.sm:nth-child(odd){transform:rotate(1.2deg)} .sm:nth-child(even){transform:rotate(-.8deg)}
+.sm:nth-child(odd) > .in{clip-path:polygon(1% 0, 100% 2%, 98.5% 100%, 0 97%)}
+.sm:nth-child(even) > .in{clip-path:polygon(0 3%, 99% 0, 100% 97%, 2% 100%)}
+.sm .fam span:first-child{display:none}
+.sm .nm{font-size:min(1.9rem, 7.4cqw); padding-right:112px; margin-top:4px}
+.sm .pl{padding-right:112px; font-size:.9rem}
+.sm svg{position:absolute; top:34px; right:16px; width:108px}
+.sm .wi{font-weight:800; font-size:1.1rem; line-height:1.55; margin-top:14px}
+.sm .hw{font-size:1.3em}
+.sm .as{font-size:1.35rem}
+.sm .tool{font-size:.85rem; padding:8px 10px; border-width:2px}
+.ghost{border:2px dashed var(--dim); padding:30px 26px; display:flex; flex-direction:column; gap:16px; align-items:flex-start; max-width:560px}
+.ghost p{font:400 1.9rem/1.08 var(--f-pen); color:var(--cream)}
 
-/* ---- the sentence strip ---- */
-.stripslot{grid-area:strip; display:flex; flex-direction:column; gap:14px; min-width:0}
-.strip{background:var(--paper); padding:26px 34px 22px; transform:rotate(.5deg); box-shadow:0 8px 16px -10px rgba(0,0,0,.55);
-  font:400 clamp(1.15rem,2.3vw,1.5rem)/2 var(--f-body); color:var(--ink);
-  clip-path:polygon(0 3%, 2% 0, 5% 4%, 9% 0, 100% 2%, 99% 30%, 100% 60%, 98.5% 100%, 60% 98%, 0 100%, 1% 60%, 0 30%)}
-.fill{font:400 1.5em/1 var(--f-pen); color:var(--graphite); border-bottom:2px solid #9A968A; padding:0 4px; outline:none; cursor:text; overflow-wrap:anywhere; -webkit-box-decoration-break:clone; box-decoration-break:clone}
-.fill:empty::before{content:attr(data-ph); color:var(--pencil-ph)}
-.fill:focus{background:#FFF6CC; border-bottom-color:var(--graphite)}
-.trig{font:400 .95em/1 var(--f-sten); color:var(--fam); letter-spacing:.03em}
-.sign{display:flex; justify-content:flex-end; align-items:baseline; gap:8px; margin-top:6px; font-size:.8em; color:#77725F}
-.tools{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
-.tool{font:800 .95rem/1 var(--f-body); background:var(--paper); color:var(--mat-deep); border:0; padding:12px 16px; border-radius:4px; box-shadow:0 3px 0 rgba(0,0,0,.28)}
-.tool.primary{background:#FFE27A; color:#2B2600}
-.msg{font:400 1.35rem/1.1 var(--f-pen); color:var(--chalk); min-height:1.2em}
+/* ---- kept: coloured scraps that pile up ---- */
+.keepers{display:flex; flex-direction:column; gap:14px}
+.scraps{display:flex; flex-wrap:wrap; gap:14px 10px; align-items:flex-start}
+.scrap{position:relative; display:flex; align-items:stretch; background:var(--fam); max-width:340px; min-width:0; opacity:.62; clip-path:polygon(0 0, 100% 5%, 98% 100%, 1% 94%); transform:rotate(-1.4deg)}
+.scrap:nth-child(even){transform:rotate(1deg); clip-path:polygon(1% 5%, 99% 0, 100% 95%, 0 100%)}
+.scrap.on, .scrap:only-child{opacity:1}
+.scrap .open{flex:1; text-align:left; background:none; border:0; padding:10px 6px 8px 15px; display:flex; flex-direction:column; gap:3px; min-width:0}
+.scrap .open b{font:400 .9rem/1 var(--f-sten); letter-spacing:.08em; color:var(--ink)}
+.scrap .open span{font:400 1.4rem/1.05 var(--f-pen); color:var(--ink); overflow-wrap:anywhere}
+.scrap .x{background:none; border:0; padding:0 12px; font:400 1.5rem/1 var(--f-pen); color:rgba(23,23,26,.65)}
 
-/* ---- kept ideas ---- */
-.keep{grid-area:keep; display:flex; flex-direction:column; gap:16px; min-width:0}
-.keep h3{font:400 1.1rem/1 var(--f-sten); color:var(--mat-major); letter-spacing:.06em}
-.keep .empty{font:400 1.35rem/1.15 var(--f-pen); color:var(--chalk); max-width:30ch}
-.scraps{display:flex; flex-direction:column; gap:16px}
-.scrap{position:relative; display:flex; align-items:stretch; background:var(--paper); box-shadow:0 6px 12px -8px rgba(0,0,0,.6); max-width:420px;
-  clip-path:polygon(0 4%, 3% 0, 100% 3%, 99% 50%, 100% 97%, 96% 100%, 0 98%, 1.5% 50%)}
-.scrap:nth-child(odd){transform:rotate(-1deg)} .scrap:nth-child(even){transform:rotate(1.2deg); margin-left:14px}
-.scrap.on{box-shadow:0 0 0 3px #FFE27A, 0 6px 12px -8px rgba(0,0,0,.6)}
-.scrap .open{flex:1; text-align:left; background:none; border:0; padding:12px 8px 10px 16px; display:flex; flex-direction:column; gap:2px; min-width:0}
-.scrap .open b{font:400 1.05rem/1 var(--f-sten); color:var(--fam)}
-.scrap .open span{font:400 1.35rem/1.05 var(--f-pen); color:var(--graphite); overflow-wrap:anywhere}
-.scrap .x{background:none; border:0; padding:0 14px; font:400 1.5rem/1 var(--f-pen); color:#8B8678}
-
-/* ---- all 23 spread out ---- */
-dialog{border:0; padding:0; background:transparent; max-width:min(1100px, calc(100vw - 24px)); width:100%; max-height:calc(100vh - 24px); color:var(--ink)}
-dialog::backdrop{background:rgba(20,40,30,.6)}
-.spread{background:var(--mat); background-image:linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px); background-size:38px 38px;
-  padding:22px 20px 26px; border-radius:6px; display:flex; flex-direction:column; gap:18px; max-height:calc(100vh - 24px); overflow:auto}
-.spread header{display:flex; justify-content:space-between; align-items:center; gap:12px}
-.spread h2{font:400 1.7rem/1 var(--f-sten); color:var(--paper); letter-spacing:.04em}
-.spread h3{font:400 1.1rem/1 var(--f-sten); color:var(--mat-major); letter-spacing:.06em; margin-bottom:10px}
-.spread h3 span{font:400 1.3rem/1 var(--f-pen); color:var(--chalk); letter-spacing:0; margin-left:8px}
-.minis{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px}
-.mini{appearance:none; text-align:left; background:var(--paper); border:0; border-radius:6px; padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; box-shadow:0 3px 0 rgba(0,0,0,.25)}
-.mini:nth-child(3n+1){transform:rotate(-.8deg)} .mini:nth-child(3n+2){transform:rotate(.7deg)}
-.mini:hover{transform:translateY(-3px)}
-.mini small{font:600 .7rem/1 var(--f-body); color:#8B8678}
-.mini b{font:400 1.3rem/1 var(--f-sten); color:var(--fam); overflow-wrap:anywhere}
-.mini span{font-size:.88rem; line-height:1.25; color:#3A3934}
-
-/* ---- reference drawer: three taped tabs that open a paper sheet ---- */
-.tabs{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:flex-end}
-.tabs > span{font:400 1.35rem/1 var(--f-pen); color:var(--chalk); margin-right:2px}
-.tab{position:relative; font:400 1.35rem/1 var(--f-pen); color:#3A3420; background:var(--tape); border:0; padding:9px 16px 7px; transform:rotate(-1.2deg);
-  clip-path:polygon(0 10%, 5% 0, 12% 8%, 20% 0, 100% 4%, 97% 50%, 100% 100%, 90% 92%, 0 100%, 3% 50%)}
-.tab:nth-child(3){transform:rotate(1deg)} .tab:nth-child(4){transform:rotate(-.4deg)}
-.tab::after{content:" ▾"; font-family:var(--f-body); font-size:.75em}
-.tab[aria-expanded="true"]{background:#FFE27A}
-.tab[aria-expanded="true"]::after{content:" ▴"}
-.sheet{background:var(--paper); border-radius:4px; box-shadow:0 10px 18px -10px rgba(0,0,0,.6); padding:18px 22px 20px; display:flex; flex-direction:column; gap:14px;
-  background-image:linear-gradient(90deg, transparent 0 30px, rgba(224,100,95,.5) 30px 31px, transparent 31px)}
-.sheet[hidden]{display:none}
-.sheet .head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; padding-left:22px}
-.sheet h4{font:400 1.25rem/1 var(--f-sten); color:var(--mat-deep); letter-spacing:.04em; margin:0}
-.sheet .note{font:400 1.3rem/1.1 var(--f-pen); color:var(--graphite)}
-.sheet .grp{padding-left:22px; display:flex; flex-direction:column; gap:8px}
-.sheet .grp > b{font:600 .78rem/1 var(--f-body); color:#77725F; letter-spacing:.05em; text-transform:uppercase}
-.chips{display:flex; flex-wrap:wrap; gap:8px}
-.chip{appearance:none; font:400 .95rem/1.2 var(--f-body); color:var(--ink); background:#fff; border:1px solid #D2CAB4; border-radius:3px; padding:7px 10px; text-align:left}
-.chip:hover{border-color:var(--mat)}
-.chip.on{background:var(--mat); border-color:var(--mat); color:#fff}
-.whys{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:8px; padding-left:22px}
-.why{appearance:none; text-align:left; background:#fff; border:1px solid #D2CAB4; border-radius:3px; padding:9px 11px; display:flex; flex-direction:column; gap:3px}
-.why:hover{border-color:var(--mat)}
-.why.on{outline:3px solid var(--mat); outline-offset:-1px}
-.why b{font:800 .95rem/1.2 var(--f-body)}
-.why span{font:400 1.2rem/1.05 var(--f-pen); color:var(--graphite)}
-.why i{font:400 .82rem/1.3 var(--f-body); color:#6B675A; font-style:normal}
+/* ---- the pitch sheet: a big cream sheet with a strip of the move's colour down the side ---- */
+.sheetcut{filter:drop-shadow(0 16px 14px rgba(0,0,0,.5))}
+.sheet{position:relative; background:var(--cream); padding:30px 30px 26px 54px; display:flex; flex-direction:column; gap:20px; clip-path:polygon(0 .4%, 99.6% 0, 100% 99.5%, .5% 100%);
+  background-image:linear-gradient(90deg, var(--pap, var(--yellow)) 0 26px, transparent 26px)}
+.sheet header{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:6px 16px}
+.sheet header h2{font:400 clamp(2.2rem,5vw,3.2rem)/.9 var(--f-sten); color:var(--ink); letter-spacing:.03em}
+.sheet header span{font:400 1rem/1.1 var(--f-sten); color:var(--ink); letter-spacing:.08em; background:var(--pap, var(--yellow)); padding:6px 10px 5px}
+.row{display:grid; grid-template-columns:86px minmax(0,1fr); gap:4px 14px; align-items:start}
+.row > .lb{font:400 1.25rem/1.5 var(--f-sten); color:var(--ink); letter-spacing:.06em}
+.fld{font:400 1.8rem/1.2 var(--f-pen); color:var(--ink); border-bottom:3px solid var(--ink); padding:0 4px 2px; min-height:1.25em; outline:none; overflow-wrap:anywhere; white-space:pre-wrap}
+.fld:empty::before{content:attr(data-ph); color:var(--pencil-ph)}
+.fld:focus{background:#FFF1B8}
+.help{grid-column:2; display:flex; flex-direction:column; gap:8px}
+.help > p{font:400 1.3rem/1.1 var(--f-pen); color:var(--soft)}
+.whys{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:7px}
+.why{appearance:none; text-align:left; background:none; border:1.5px solid var(--ink); border-radius:2px; padding:8px 10px; display:flex; flex-direction:column; gap:2px}
+.why:hover{background:var(--pap, var(--yellow))}
+.why b{font:900 .88rem/1.2 var(--f-body)}
+.why span{font:400 1.25rem/1.05 var(--f-pen)}
+.more{align-self:flex-start; background:none; border:0; padding:2px 0; font:400 1.3rem/1 var(--f-pen); color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+.grp{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.grp > b{font:800 .74rem/1 var(--f-body); color:var(--soft); letter-spacing:.06em; text-transform:uppercase; flex-basis:100%}
 .shelfpick{display:flex; gap:6px}
-.shelfpick button{appearance:none; font:600 .85rem/1 var(--f-body); background:none; border:1px solid #B9B19C; border-radius:3px; padding:6px 10px; color:#3A3934}
-.shelfpick button[aria-pressed="true"]{background:var(--mat-deep); border-color:var(--mat-deep); color:#fff}
-.push{display:flex; flex-direction:column; gap:6px}
-.push li{font-size:.92rem; color:#3A3934} .push li b{font-weight:800}
+.shelfpick button{appearance:none; font:800 .82rem/1 var(--f-body); background:none; border:1.5px solid var(--ink); border-radius:2px; padding:6px 9px}
+.shelfpick button[aria-pressed="true"]{background:var(--ink); color:var(--cream)}
+.push li{font-size:.9rem; line-height:1.4} .push li b{font-weight:800}
+.sk{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px}
+.sk div{border:2px dashed var(--ink); padding:8px 10px 34px; font:400 1.25rem/1.05 var(--f-pen); color:var(--soft)}
+.sk div b{display:block; font:900 .8rem/1.3 var(--f-body); color:var(--ink)}
+.asks li{font-size:.98rem; font-weight:600; padding-left:12px; border-left:5px solid var(--pap, var(--yellow)); line-height:1.35; margin-bottom:6px}
+.sign{display:flex; justify-content:flex-end; align-items:baseline; gap:8px; font-size:.9rem; color:var(--soft)}
+.sign .fld{min-width:150px}
+.tools{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.sure{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.toast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%) rotate(-.6deg); z-index:5; background:var(--yellow); color:var(--ink); font:400 1.5rem/1.1 var(--f-pen); padding:10px 18px 8px; max-width:calc(100vw - 32px);
+  box-shadow:0 0 0 4px var(--mat); clip-path:polygon(0 8%, 3% 0, 100% 5%, 98.5% 100%, 2% 94%)}
+.toast:empty{display:none}
 
-@media (max-width:980px){
-  .wrap{grid-template-columns:170px minmax(0,1fr); grid-template-areas:"brand brand" "deck card" "strip strip" "keep keep"}
-  .cardslot{max-width:420px}
+/* ---- all 23 moves spread out ---- */
+dialog{border:0; padding:0; background:transparent; max-width:min(1100px, calc(100vw - 24px)); width:100%; max-height:calc(100vh - 24px); color:var(--ink)}
+dialog::backdrop{background:rgba(5,12,9,.75)}
+.spread{background:var(--mat); background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size:40px 40px;
+  border:2px solid var(--grid2); padding:22px 20px 26px; display:flex; flex-direction:column; gap:18px; max-height:calc(100vh - 24px); overflow:auto}
+.spread header{display:flex; justify-content:space-between; align-items:center; gap:12px}
+.spread h2{font:400 2rem/1 var(--f-sten); color:var(--cream); letter-spacing:.04em}
+.spread h3{font:400 1rem/1 var(--f-sten); color:var(--fam); letter-spacing:.1em; margin-bottom:10px}
+.spread h3 span{font:400 1.35rem/1 var(--f-pen); color:var(--chalk); letter-spacing:0; margin-left:8px}
+.minis{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px}
+.mini{appearance:none; text-align:left; background:var(--fam); border:0; padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px}
+.mini:hover{transform:translateY(-3px) rotate(-1deg)}
+.mini small{font:800 .7rem/1 var(--f-body)}
+.mini b{font:400 1.25rem/1 var(--f-sten); overflow-wrap:anywhere}
+.mini span{font-size:.88rem; font-weight:600; line-height:1.25}
+.mini svg{width:100%; height:auto; display:block; margin:2px 0; overflow:visible; --shoe:#F6F0E0; --sole:#F6F0E0; --line:#17171A}
+
+#print{display:none}
+@media (max-width:1120px){
+  .hand{grid-template-columns:minmax(0,1fr)}
+  .side{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:26px}
+  .hero > .in{min-height:0}
+}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr); gap:28px}
+  .stuff{position:static}
+  .qcard{max-width:440px}
 }
 @media (max-width:640px){
-  .wrap{grid-template-columns:minmax(0,1fr); grid-template-areas:"brand" "deck" "card" "strip" "keep"; gap:24px; padding-top:30px}
-  .deck{position:static; display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 18px; align-items:center}
-  .pile{width:86px; height:116px; grid-row:span 3}
-  .pile b{font-size:1.8rem}
-  .how{display:none}
-  .strip{padding:20px 20px 18px}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .hero > .in{padding:24px 22px 24px}
+  .sheet{padding:24px 16px 22px 34px; background-image:linear-gradient(90deg, var(--pap, var(--yellow)) 0 16px, transparent 16px)}
+  .row{grid-template-columns:minmax(0,1fr)} .help{grid-column:1}
+  .sk{grid-template-columns:minmax(0,1fr)} .sk div{padding-bottom:12px}
 }
 @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+
+/* ---- the printed sketch sheet (US Letter) ---- */
+@page{size:letter portrait; margin:.55in}
+@media print{
+  html,body{background:#fff !important; background-image:none !important}
+  body > *:not(#print){display:none !important}
+  #print{display:block; color:#000; font:11pt/1.4 var(--f-body)}
+  #print h1{font:400 22pt/1 var(--f-sten); letter-spacing:.04em; margin-bottom:2pt}
+  #print .top{display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1.5pt solid #000; padding-bottom:6pt; margin-bottom:10pt}
+  #print .pr{display:grid; grid-template-columns:.9in 1fr; gap:2pt 10pt; margin-bottom:7pt; break-inside:avoid}
+  #print .pr b{font:400 12pt/1.5 var(--f-sten); letter-spacing:.05em}
+  #print .pr span{font:400 17pt/1.15 var(--f-pen); border-bottom:.75pt solid #777; min-height:20pt}
+  #print h2{font:400 12pt/1 var(--f-sten); letter-spacing:.05em; margin:12pt 0 5pt}
+  #print ul{margin:0 0 4pt 0} #print li{margin-bottom:2pt}
+  #print .boxes{display:grid; grid-template-columns:repeat(3,1fr); gap:.18in}
+  #print .boxes div{border:1pt solid #000; height:3.1in; padding:5pt 7pt; font:600 9pt/1.2 var(--f-body)}
+  #print .foot{margin-top:10pt; font-size:9pt; color:#444}
+}
 </style>
 
 <div class="ruler" aria-hidden="true" id="ruler"></div>
@@ -177,92 +234,99 @@ dialog::backdrop{background:rgba(20,40,30,.6)}
 
 <main class="wrap">
   <div class="brand">
-    <h1>IDEA GENERATOR</h1>
+    <h1>IDEA<br>GENERA<b>T</b>OR</h1>
     <p>For when you're stuck and need a nudge.</p>
   </div>
 
-  <aside class="deck">
-    <button class="pile" type="button" id="pile" aria-label="Pull a card"><i></i><i></i><i></i><b>?</b></button>
-    <button class="pull" type="button" id="pull">PULL A CARD</button>
-    <p class="left" id="left" aria-live="polite"></p>
-    <button class="linkish" type="button" id="spreadBtn">or spread out all 23</button>
-    <div class="how">
-      <b>HOW IT WORKS</b>
-      <span>1. Write your subject and why.</span>
-      <span>2. Pull cards. Finish each "what if".</span>
-      <span>3. Keep the ones that surprise you.</span>
-      <span>4. Add how, then save it.</span>
-    </div>
+  <aside class="stuff" aria-label="Your stuff">
+    <h2 class="zone">START WITH YOUR STUFF</h2>
+    <div class="qcard cut"><div class="in">
+      <p class="hint"><span>Don't think. Just answer.</span><span id="qCount"></span></p>
+      <h3 id="qAsk"></h3>
+      <div class="kinds" id="kinds" role="group" aria-label="What kind of subject is it?" hidden>
+        <button type="button" data-kind="t">a thing</button><button type="button" data-kind="b">a person or animal</button>
+        <button type="button" data-kind="p">a place</button><button type="button" data-kind="m">a moment or feeling</button>
+      </div>
+      <form class="qform" id="qForm" autocomplete="off">
+        <input id="qIn" type="text" maxlength="60" placeholder="write it here" aria-labelledby="qAsk" enterkeyhint="done">
+        <button class="pull" type="submit">ADD</button>
+      </form>
+      <p class="or" id="qOr">or tap one</p>
+      <div class="chips" id="qEg"></div>
+      <div class="qnav">
+        <button class="linkish" type="button" id="qNext">ask me something else</button>
+        <button class="linkish" type="button" id="qOwn">I already have a subject</button>
+      </div>
+    </div></div>
+    <div class="bits" id="bits" aria-label="Things you added"></div>
+    <p class="pen" id="stuffNote"></p>
   </aside>
 
-  <div class="cardslot">
-    <article class="tcard" id="card" aria-live="polite">
-      <span class="tape" aria-hidden="true"></span>
-      <div class="top"><span id="cNo"></span><span class="fam" id="cFam"></span></div>
-      <h2 id="cName"></h2>
-      <p class="pl" id="cPlain"></p>
-      <div class="demo">
-        <div class="pair">
-          <figure><svg viewBox="0 0 124 80" role="img" aria-label="A plain sneaker" id="cBefore"></svg><figcaption>BEFORE</figcaption></figure>
-          <span class="arrow" aria-hidden="true">&rarr;</span>
-          <figure><svg viewBox="0 0 124 80" role="img" id="cAfter"></svg><figcaption>AFTER</figcaption></figure>
-        </div>
-        <p class="cap" id="cEg"></p>
+  <div class="work">
+    <section aria-label="Ideas">
+      <div class="bar">
+        <h2 class="zone">IDEAS</h2>
+        <button class="pull primary" type="button" id="deal">DEAL 3 MORE</button>
+        <button class="linkish" type="button" id="movesBtn">see all 23 moves</button>
+        <p class="pen about" id="about"></p>
       </div>
-      <div><h3 class="lab">ASK YOURSELF</h3><ol class="ask" id="cAsk"></ol></div>
-      <p class="look" id="cLook"></p>
-    </article>
-  </div>
+      <div class="hand" id="hand" aria-live="polite"></div>
+    </section>
 
-  <section class="keep" aria-label="Ideas I kept">
-    <h3>IDEAS I KEPT</h3>
-    <p class="empty" id="keepEmpty">When a card gives you a good idea, press "Keep this idea". Keep up to three, then choose one.</p>
-    <div class="scraps" id="scraps"></div>
-  </section>
+    <section class="keepers" aria-label="Ideas I kept" id="keepers" hidden>
+      <h2 class="zone">KEPT <span class="pen" id="keptNote" style="letter-spacing:0; margin-left:8px"></span></h2>
+      <div class="scraps" id="scraps"></div>
+    </section>
 
-  <div class="stripslot">
-    <div class="tabs" role="group" aria-label="Idea lists">
-      <span>Stuck?</span>
-      <button class="tab" type="button" data-tab="subject" aria-expanded="false" aria-controls="sheet">Subjects</button>
-      <button class="tab" type="button" data-tab="why" aria-expanded="false" aria-controls="sheet">Reasons why</button>
-      <button class="tab" type="button" data-tab="how" aria-expanded="false" aria-controls="sheet">Materials</button>
-    </div>
-    <div class="strip" id="strip">
-      I want to make art about <span class="fill" contenteditable="true" spellcheck="true" role="textbox" aria-label="Your subject" data-field="subject" data-ph="your subject"></span>
-      because <span class="fill" contenteditable="true" spellcheck="true" role="textbox" aria-label="Why it matters to you" data-field="why" data-ph="why it matters to you"></span>.
-      <span id="tpart"></span>
-      I'll make it with <span class="fill" contenteditable="true" spellcheck="true" role="textbox" aria-label="Materials" data-field="how" data-ph="what materials"></span>.
-      <div class="sign">signed <span class="fill" contenteditable="true" spellcheck="false" role="textbox" aria-label="Your name" data-field="name" data-ph="your name"></span></div>
-    </div>
-    <div class="sheet" id="sheet" hidden></div>
-    <div class="tools">
-      <button class="tool primary" type="button" id="keepBtn">Keep this idea</button>
-      <button class="tool" type="button" id="saveBtn">Save as picture</button>
-      <button class="tool" type="button" id="copyBtn">Copy the words</button>
-      <button class="tool" type="button" id="clearBtn">Start over</button>
-    </div>
-    <p class="msg" id="msg" aria-live="polite"></p>
+    <section id="pitchWrap" aria-label="My pitch" hidden>
+      <div class="sheetcut"><div class="sheet" id="sheet"></div></div>
+      <div class="tools" style="margin-top:20px">
+        <button class="tool primary" type="button" id="saveBtn">Save as picture</button>
+        <button class="tool" type="button" id="copyBtn">Copy the words</button>
+        <button class="tool" type="button" id="printBtn">Print a sketch sheet</button>
+        <button class="tool" type="button" id="clearBtn">Start over</button>
+        <span class="sure" id="sure" hidden><span class="pen">Clear everything?</span>
+          <button class="tool" type="button" id="clearYes">Yes, clear it</button><button class="tool" type="button" id="clearNo">No, keep it</button></span>
+      </div>
+    </section>
   </div>
 </main>
 
-<dialog id="spread" aria-label="All 23 cards">
+<p class="toast" id="msg" role="status" aria-live="polite"></p>
+
+<dialog id="spread" aria-label="All 23 moves">
   <div class="spread">
-    <header><h2>ALL 23 CARDS</h2><button class="tool" type="button" id="closeSpread">Close</button></header>
+    <header><h2>ALL 23 MOVES</h2><button class="tool" type="button" id="closeSpread">Close</button></header>
+    <p class="pen" id="spreadNote"></p>
     <div id="spreadBody" style="display:flex;flex-direction:column;gap:22px"></div>
   </div>
 </dialog>
 
+<section id="print" aria-hidden="true"></section>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="shoeDefs"></defs></svg>
 <script>
-// Before-and-after sneaker drawings for the 23 trigger cards.
+// Drawings for the 23 moves, shown on four everyday objects: a sneaker, a teapot, a bus and a sofa.
 // build.py pastes this file into the Idea Generator page at /*@@ART@@*/.
 // Every drawing uses a 124 x 80 box. art(id, F) returns SVG markup; F is the card's family ink.
 // The plain sneaker is <g id="shoe"> (SHOE_DEF); colors come from --shoe, --sole and --line.
-const SHOE_DEF = `<g id="shoe"><path d="M12 46 L12 20 Q13 13 21 13 L34 13 Q38 23 52 25 L86 29 Q108 33 112 42 L112 46 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M9 46 H114 Q115 53 108 53 H14 Q9 53 9 46 Z" style="fill:var(--sole,#E2DBC7);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M44 24 L50 17 M52 26 L58 19 M60 27 L66 20 M40 40 Q62 30 84 38 M96 31 Q100 40 112 42 M12 20 L8 15 L15 13" style="fill:none;stroke:var(--line,#3E3E3B);stroke-width:1.6;stroke-linecap:round"/></g>`;
+const SHOE_DEF = `<g id="shoe"><path d="M12 46 L12 20 Q13 13 21 13 L34 13 Q38 23 52 25 L86 29 Q108 33 112 42 L112 46 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M9 46 H114 Q115 53 108 53 H14 Q9 53 9 46 Z" style="fill:var(--sole,#E2DBC7);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M44 24 L50 17 M52 26 L58 19 M60 27 L66 20 M40 40 Q62 30 84 38 M96 31 Q100 40 112 42 M12 20 L8 15 L15 13" style="fill:none;stroke:var(--line,#3E3E3B);stroke-width:1.6;stroke-linecap:round"/></g>
+<g id="teapot"><path d="M31 27 Q9 23 11 37 Q13 49 32 44 L31 39 Q18 42 17 36 Q16 30 31 32 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M90 40 Q103 37 104 22 L113 24 Q113 42 92 46 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M32 46 Q20 30 40 22 L82 22 Q102 30 90 46 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M32 46 H90 Q91 53 85 53 H37 Q31 53 32 46 Z" style="fill:var(--sole,#E2DBC7);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M46 22 Q61 9 76 22 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><circle cx="61" cy="12" r="3.2" style="fill:var(--sole,#E2DBC7);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M40 30 Q60 26 82 30" style="fill:none;stroke:var(--line,#3E3E3B);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/></g>
+<g id="bus"><path d="M12 46 L12 22 Q12 15 19 15 L96 15 Q107 15 110 27 L113 46 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M20 22 H36 V32 H20 Z M42 22 H58 V32 H42 Z M64 22 H80 V32 H64 Z M86 22 H101 Q104 26 105 32 H86 Z M12 39 H112" style="fill:none;stroke:var(--line,#3E3E3B);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/><path d="M9 46 H114 Q115 53 108 53 H14 Q9 53 9 46 Z" style="fill:var(--sole,#E2DBC7);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><circle cx="32" cy="51" r="5.5" style="fill:var(--line,#3E3E3B);stroke:var(--line,#3E3E3B);stroke-width:1"/><circle cx="90" cy="51" r="5.5" style="fill:var(--line,#3E3E3B);stroke:var(--line,#3E3E3B);stroke-width:1"/></g>
+<g id="sofa"><path d="M18 46 L18 22 Q18 14 26 14 L98 14 Q106 14 106 22 L106 46 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M9 46 L9 33 Q9 26 16 26 Q23 26 23 33 L23 46 Z M101 46 L101 33 Q101 26 108 26 Q115 26 115 33 L115 46 Z" style="fill:var(--shoe,#F7F3E8);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M23 36 H101 M62 36 V46 M62 14 V36" style="fill:none;stroke:var(--line,#3E3E3B);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/><path d="M9 46 H115 Q115 51 111 51 H13 Q9 51 9 46 Z" style="fill:var(--sole,#E2DBC7);stroke:var(--line,#3E3E3B);stroke-width:2;stroke-linejoin:round"/><path d="M15 51 V55 M109 51 V55" style="fill:none;stroke:var(--line,#3E3E3B);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/></g>`;
 
 const ART = (() => {
   const L = "#3E3E3B", P = "#F7F3E8";
-  const sh = (x, y, s = 1, vars = "", rot = "") => `<g transform="translate(${x} ${y})${rot} scale(${s})" style="${vars}"><use href="#shoe"/></g>`;
+  // The object being drawn. Every object fills the same box as the sneaker (x 9-114, y 13-53) and uses --shoe, --sole and --line.
+  // lines = the object in about five lines (Subtract). face = where a face sits (Animate). joke, noun = words on the Parody and Prevaricate drawings.
+  const OBJ = {
+    shoe:   { id: "shoe",   noun: "SNEAKER", face: "0 0",    joke: ["SMELLS LIKE", "OLD SOCKS"], lines: "M9 50 H114 M12 50 L12 16 M12 16 Q28 13 35 15 Q40 25 54 26 L86 30 Q110 33 114 50 M44 26 L56 18 M40 42 Q62 32 84 40" },
+    teapot: { id: "teapot", noun: "TEAPOT",  face: "-31 -1", joke: ["NOW WITH", "EXTRA DRIPS"],   lines: "M32 50 H90 M32 50 Q20 32 42 24 H80 Q102 32 90 50 M92 42 Q106 38 108 24 M32 30 Q12 28 14 42 M50 24 Q61 10 72 24" },
+    bus:    { id: "bus",    noun: "BUS",     face: "-2 -10", joke: ["ALWAYS", "2 MINUTES LATE"],  lines: "M9 52 H114 M12 52 V18 H98 Q110 20 113 52 M20 34 H104 M26 52 a6 6 0 1 0 12 0 M84 52 a6 6 0 1 0 12 0" },
+    sofa:   { id: "sofa",   noun: "SOFA",    face: "-31 -12", joke: ["EATS COINS", "AND REMOTES"], lines: "M9 52 H115 M18 52 V16 H106 V52 M9 52 V32 M115 52 V32 M24 38 H100" }
+  };
+  let O = OBJ.shoe;
+  const sh = (x, y, s = 1, vars = "", rot = "") => `<g transform="translate(${x} ${y})${rot} scale(${s})" style="${vars}"><use href="#${O.id}"/></g>`;
   const ln = (d, w = 1.8, c = L, extra = "") => `<path d="${d}" style="fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;${extra}"/>`;
   const fl = (d, f, c = L, w = 1.8, extra = "") => `<path d="${d}" style="fill:${f};stroke:${c};stroke-width:${w};stroke-linejoin:round;${extra}"/>`;
   const dot = (x, y, r, f, c = "none", w = 0) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:${f};stroke:${c};stroke-width:${w}"/>`;
@@ -272,7 +336,7 @@ const ART = (() => {
   const rnd = seed => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 
   const draw = {
-    subtract: F => `<g transform="translate(0 10)">${ln("M9 50 H114 M12 50 L12 16 M12 16 Q28 13 35 15 Q40 25 54 26 L86 30 Q110 33 114 50 M44 26 L56 18 M40 42 Q62 32 84 40", 2.6)}</g>`,
+    subtract: F => `<g transform="translate(0 10)">${ln(O.lines, 2.6)}</g>`,
 
     repeat: F => ["#F7F3E8", "#F3D9A4", "#E9B9A5", "#C9CDEB", "#BFDCCB", "#F7F3E8", "#EBC7D6", "#F3E49E", "#D6D0BE"]
       .map((c, n) => sh((n % 3) * 42 + 1, Math.floor(n / 3) * 26 + 2, .33, `--shoe:${c}`)).join(""),
@@ -286,11 +350,11 @@ const ART = (() => {
     fragment: F => {
       const cut = [0, 34, 60, 86, 124];
       return `<defs>${cut.slice(1).map((b, i) => `<clipPath id="frag${i}"><rect x="${cut[i]}" y="0" width="${b - cut[i]}" height="80"/></clipPath>`).join("")}</defs>
-        <g transform="translate(4 4) scale(.88)">${cut.slice(1).map((_, i) => `<g transform="translate(${i * 6 - 8} ${14 + (i % 2 ? -4 : 3)})"><g clip-path="url(#frag${i})"><use href="#shoe"/></g></g>`).join("")}</g>`;
+        <g transform="translate(4 4) scale(.88)">${cut.slice(1).map((_, i) => `<g transform="translate(${i * 6 - 8} ${14 + (i % 2 ? -4 : 3)})"><g clip-path="url(#frag${i})"><use href="#${O.id}"/></g></g>`).join("")}</g>`;
     },
 
     isolate: F => `<defs><clipPath id="isoc"><rect x="4" y="4" width="116" height="72"/></clipPath></defs>
-      <g clip-path="url(#isoc)"><g transform="translate(-14 -22) scale(1.9)"><use href="#shoe"/>${ln("M14 44 l4 -2 M18 40 l5 -1 M15 36 l3 -2 M22 49 l6 0 M30 50 l4 0", 1, "#8B8678")}</g></g>` +
+      <g clip-path="url(#isoc)"><g transform="translate(-14 -22) scale(1.9)"><use href="#${O.id}"/>${ln("M14 44 l4 -2 M18 40 l5 -1 M15 36 l3 -2 M22 49 l6 0 M30 50 l4 0", 1, "#8B8678")}</g></g>` +
       ln("M4 14 V4 H14 M110 4 H120 V14 M120 66 V76 H110 M14 76 H4 V66", 2.4, F),
 
     distort: F => fl("M0 46 H70 V80 H0 Z", "#E2C9A0", L, 1.6) +
@@ -323,7 +387,7 @@ const ART = (() => {
     parody: F => fl("M6 3 H118 V77 H6 Z", "#FFFFFF", L, 1.5) + sh(14, 14, .62) +
       ln("M40 20 q-4 -5 0 -9 q4 -4 0 -8 M54 22 q-4 -5 0 -9 q4 -4 0 -7 M28 22 q-3 -4 0 -7", 1.4, "#7F9A3A") +
       fl(star(98, 20, 15, 9, 10), F, "none", 0) + txt(98, 22.5, 6, "#FFFFFF", "NEW!", 800, "middle") +
-      txt(62, 60, 7.5, L, "SMELLS LIKE", 800, "middle") + txt(62, 70, 7.5, L, "OLD SOCKS", 800, "middle"),
+      txt(62, 60, 7.5, L, O.joke[0], 800, "middle") + txt(62, 70, 7.5, L, O.joke[1], 800, "middle"),
 
     contradict: F => sh(0, 14, 1, "--shoe:rgba(196,228,238,.55);--sole:rgba(168,208,222,.75);--line:#4E8296") +
       ln("M22 40 l6 -6 M26 50 l14 -14 M70 52 l8 -8 M98 50 l5 -5", 1.6, "#FFFFFF") + ln("M60 60 l-3 3 l3 3 l-4 4", 1.2, "#4E8296"),
@@ -340,7 +404,7 @@ const ART = (() => {
       return leaves.slice(0, 20).join("") + sh(0, 14, 1, "--shoe:#D4893E;--sole:#B0612C;--line:#8D5226") + leaves.slice(20).join("");
     },
 
-    animate: F => `<g transform="translate(2 18) rotate(8 62 33)"><use href="#shoe"/>${ln("M84 35 q3 2 6 0 M96 37 q3 2 6 0", 1.6)}${ln("M90 44 q4 -2 8 0", 1.4)}</g>` +
+    animate: F => `<g transform="translate(2 18) rotate(8 62 33)"><use href="#${O.id}"/><g transform="translate(${O.face})">${ln("M84 35 q3 2 6 0 M96 37 q3 2 6 0", 1.6)}${ln("M90 44 q4 -2 8 0", 1.4)}</g></g>` +
       fl("M112 22 q3 5 0 7 q-3 -2 0 -7 Z", "#9CC3D9", L, 1) + txt(16, 18, 11, F, "z", 800) + txt(24, 10, 8, F, "z", 800),
 
     empathize: F => {
@@ -364,235 +428,425 @@ const ART = (() => {
     prevaricate: F => fl("M0 0 H124 V80 H0 Z", "#25313F", "none", 0) + fl("M22 6 A10 10 0 1 0 30 24 A8 8 0 1 1 22 6 Z", "#F3E49E", "none", 0) +
       [[50, 8], [64, 18], [104, 8], [114, 22], [40, 26]].map(([x, y]) => dot(x, y, .9, "#F3E49E")).join("") +
       sh(4, 26, .55) + fl("M4 56 H66 V62 H4 Z", "#E2DBC7") + fl("M69 34 H122 V70 H69 Z", "#FFFFFF", "#D2CAB4", 1) +
-      txt(72, 43, 4.8, L, "FIRST SNEAKER", 800) + txt(72, 50, 4.8, L, "ON THE MOON", 800) + txt(72, 58, 4.4, "#6B675A", "Worn by a very", 400) + txt(72, 64, 4.4, "#6B675A", "brave astronaut", 400)
+      txt(72, 43, 4.8, L, "FIRST " + O.noun, 800) + txt(72, 50, 4.8, L, "ON THE MOON", 800) + txt(72, 58, 4.4, "#6B675A", "Worn by a very", 400) + txt(72, 64, 4.4, "#6B675A", "brave astronaut", 400)
   };
 
   const before = sh(0, 14);
-  return { before, art: (id, F) => (draw[id] ? draw[id](F) : before) };
+  const bent = F => fl("M0 54 H124 V80 H0 Z", "#E2C9A0", L, 1.6) +
+    `<g transform="translate(36 -22) skewX(-24) scale(.7 1.42)"><use href="#${O.id}"/></g>` + ln("M96 20 q5 -4 9 0 M102 30 q5 -4 9 0 M10 40 q5 -4 9 0", 1.4, F);
+  // Superimpose for the other objects: the object, see-through, laid over a street map.
+  const over = F => fl("M0 0 H124 V80 H0 Z", "#EEF0E6", "none", 0) +
+    ln("M0 18 L124 28 M0 58 L124 50 M28 0 L38 80 M88 0 L80 80 M0 40 L60 36 L124 42", 1.2, "#B9B19C") + ln("M0 70 C30 60 50 76 80 64 S112 56 124 60", 5, "#9CC3D9") +
+    `<g transform="translate(0 8)" style="--shoe:rgba(238,79,44,.28);--sole:rgba(238,79,44,.45);--line:${F}"><use href="#${O.id}"/></g>`;
+  const objects = Object.keys(OBJ);
+  // obj is "shoe", "teapot", "bus" or "sofa". Leave it out and you get the sneaker.
+  function art(id, F, obj) {
+    O = OBJ[obj] || OBJ.shoe;
+    const other = O !== OBJ.shoe, out = other && id === "distort" ? bent(F) : other && id === "superimpose" ? over(F) : draw[id] ? draw[id](F) : before;
+    O = OBJ.shoe; return out;
+  }
+  return { before, art, objects, noun: obj => (OBJ[obj] || OBJ.shoe).noun.toLowerCase() };
 })();
 
 </script>
 <script>
+// The idea engine. It turns a student's own answers ("my stuff") into finished "what if" ideas.
+// build.py pastes this file into the Idea Generator page at /*@@ENGINEJS@@*/. It has no page code in it,
+// so Planning/test-engine.js can run it on its own to check the sentences.
+// DATA = Content - Synectic triggers.json, ENG = Content - Idea engine.json, rnd = a random function (for tests).
+function makeEngine(DATA, ENG, rnd) {
+  rnd = rnd || Math.random;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const SLOTKIND = { thing: "t", being: "b", place: "p", moment: "m" };
+  const DET = /^(my|our|the|a|an|your|his|her|their|this|that|some|two|three)\s/i;
+  const famOf = Object.fromEntries(DATA.triggers.map(t => [t.id, t.family]));
+
+  // Clean up what a student typed so it sits inside a sentence: "Earbuds." -> "my earbuds".
+  // pre is the word to put in front when there is none: "my" (default for things and beings), "a", or "" for none.
+  function tidy(text, kind, pre) {
+    let s = String(text || "").replace(/\s+/g, " ").trim().replace(/[.?!,;:]+$/, "").slice(0, 60).trim();
+    if (!s) return "";
+    const oneCap = /^[A-Z][^A-Z]*$/.test(s) && !/^I\b/.test(s);          // only the first letter is a capital
+    if (DET.test(s)) return s.charAt(0).toLowerCase() + s.slice(1);
+    if (kind === "p") return s;                                          // places are often names: leave them
+    if (kind === "m") return oneCap ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+    if (kind === "b" && /^[A-Z]/.test(s)) return s;                      // a name, or "Mom"
+    if (/^\S+['’]s\s/.test(s)) return oneCap ? s.charAt(0).toLowerCase() + s.slice(1) : s;   // "dad's fried rice"
+    if (oneCap) s = s.charAt(0).toLowerCase() + s.slice(1);
+    if (pre === undefined || pre === null) pre = "my";
+    if (pre === "a") pre = /^[aeiou]/i.test(s) ? "an" : "a";
+    return pre ? pre + " " + s : s;
+  }
+
+  const variants = (trig, kind) => (ENG.ideas[trig] || []).filter(v => v[0].includes(kind));
+
+  function fillSlot(name, subj, stuff) {
+    const k = SLOTKIND[name];
+    if (k) {
+      const mine = (stuff || []).filter(x => x.kind === k && x.text !== subj.text);
+      if (mine.length && rnd() < 0.85) return pick(mine).text;
+    }
+    return pick(ENG.pools[name]);
+  }
+
+  // One finished idea: subject + move. bits = [["t", plain words] | ["s", the subject] | ["f", a filled-in part]].
+  function make(subj, trig, stuff, seen) {
+    const vs = variants(trig, subj.kind);
+    if (!vs.length) return null;
+    // patterns that can pull in another of the student's own things get three tickets instead of one
+    const mixes = v => (v[1].match(/\{(thing|being|place|moment)\}/g) || []).some(m => (stuff || []).some(x => x.kind === SLOTKIND[m.slice(1, -1)] && x.text !== subj.text));
+    const tickets = vs.flatMap(v => mixes(v) ? [v, v, v] : [v]);
+    for (let n = 0; n < 14; n++) {
+      const v = pick(tickets), bits = [["t", "What if "]];
+      let key = trig + "|" + subj.text + "|" + ENG.ideas[trig].indexOf(v);
+      v[1].split(/(\{\w+\})/).forEach(p => {
+        if (!p) return;
+        const m = p.match(/^\{(\w+)\}$/);
+        if (!m) bits.push(["t", p]);
+        else if (m[1] === "s") bits.push(["s", subj.text]);
+        else { const f = fillSlot(m[1], subj, stuff); key += "|" + f; bits.push(["f", f]); }
+      });
+      if (!/\?$/.test(v[1])) bits.push(["t", "?"]);
+      if (!seen || !seen.has(key) || n === 13) {
+        if (seen) seen.add(key);
+        return { s: subj.text, kind: subj.kind, sid: subj.id || null, q: subj.q || null, trig, bits, key, borrowed: !!subj.borrowed };
+      }
+    }
+  }
+  const text = idea => idea.bits.map(b => b[1]).join("");
+
+  // The pile of 23 moves: every move comes up once before any repeats.
+  let bag = [];
+  function nextTrig(kind, avoid) {
+    avoid = avoid || [];
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = bag.length - 1; i >= 0; i--) {
+        const id = bag[i];
+        if (variants(id, kind).length && !avoid.includes(id)) { bag.splice(i, 1); return id; }
+      }
+      bag = shuffle(DATA.triggers.map(t => t.id)).concat(bag);
+    }
+    return pick(DATA.triggers.filter(t => variants(t.id, kind).length)).id;
+  }
+
+  const uses = {};
+  function starter() { const k = pick(["t", "t", "b", "p", "m"]); return { text: pick(ENG.starters[k]), kind: k, borrowed: true }; }
+
+  // Deal n ideas. focus = one stuff item to stick to; feature = a new item that should lead the hand.
+  function deal(stuff, n, opts) {
+    opts = opts || {};
+    const seen = opts.seen, out = [], trigs = [], fams = [];
+    let subjects = [];
+    if (opts.focus) subjects = Array(n).fill(opts.focus);
+    else if (!stuff.length) { while (subjects.length < n) { const s = starter(); if (!subjects.some(x => x.text === s.text)) subjects.push(s); } }
+    else {
+      const order = stuff.slice().sort((a, b) => (uses[a.text] || 0) - (uses[b.text] || 0) || rnd() - 0.5);
+      for (let i = 0; i < n; i++) subjects.push(order[i % order.length]);
+      if (opts.feature) { subjects[0] = opts.feature; if (n > 1) subjects[1] = opts.feature; }
+    }
+    subjects.forEach(subj => {
+      let trig = nextTrig(subj.kind, trigs);
+      // spread the hand across the four families when we can
+      if (fams.includes(famOf[trig])) { const alt = nextTrig(subj.kind, trigs.concat(trig)); if (!fams.includes(famOf[alt])) { bag.unshift(trig); trig = alt; } else bag.unshift(alt); }
+      trigs.push(trig); fams.push(famOf[trig]);
+      uses[subj.text] = (uses[subj.text] || 0) + 1;
+      out.push(make(subj, trig, stuff, seen));
+    });
+    return out;
+  }
+
+  return { tidy, make, deal, nextTrig, variants, text, pick };
+}
+if (typeof module !== "undefined") module.exports = makeEngine;
+
+</script>
+<script>
 (() => {
-  const DATA = {"families": {"form": {"name": "Change the shape", "color": "butter", "blurb": "Work on what it looks like."}, "mix": {"name": "Mix it with something", "color": "peach", "blurb": "Bring in something from somewhere else."}, "meaning": {"name": "Change the meaning", "color": "lavender", "blurb": "Make it say something different."}, "life": {"name": "Bring it to life", "color": "mint", "blurb": "Give it feelings, change or a story."}}, "triggers": [{"id": "subtract", "name": "Subtract", "plain": "Take parts away", "family": "form", "does": "Remove, simplify or leave things out until only the most important part is left.", "ask": ["What could you take away and still recognize it?", "What is the fewest lines or shapes that could show it?"], "example": "A sneaker drawn with only five lines.", "whatif": "What if {s} lost everything except ___?", "look": [["Piet Mondrian", "his tree paintings, 1908–1913"], ["Henri Matisse", "The Snail, 1953"]]}, {"id": "repeat", "name": "Repeat", "plain": "Do it again and again", "family": "form", "does": "Repeat a shape, color, image or idea. Echo it, copy it, make a pattern or a crowd.", "ask": ["What happens when there are a hundred of them?", "Does each copy change a little, or stay the same?"], "example": "A wall of 100 sneakers, each a slightly different color.", "whatif": "What if there were a hundred of {s}, and each one ___?", "look": [["Yayoi Kusama", "Infinity Mirror Rooms"], ["Andy Warhol", "Campbell's Soup Cans, 1962"]]}, {"id": "add", "name": "Add", "plain": "Give it more", "family": "form", "does": "Add something to it. Extend it, decorate it, give it extra parts it never had.", "ask": ["What could you attach, grow or build onto it?", "What would surprise people if it were added?"], "example": "A sneaker with wings, extra laces and a tiny front door.", "whatif": "What if {s} had ___ added to it?", "look": [["Man Ray", "Gift, 1921"], ["Nick Cave", "Soundsuits"]]}, {"id": "scale", "name": "Change scale", "plain": "Make it huge or tiny", "family": "form", "does": "Make it much bigger or much smaller than it really is, or change the size of one part.", "ask": ["What would it be like as big as a building?", "What if it fit on your fingertip?"], "example": "A sneaker big enough for a family to live in.", "whatif": "What if {s} were as big as ___?", "look": [["Claes Oldenburg & Coosje van Bruggen", "Spoonbridge and Cherry, 1985–88"], ["Ron Mueck", "A Girl, 2006"]]}, {"id": "fragment", "name": "Fragment", "plain": "Break it into pieces", "family": "form", "does": "Cut it up, split it, take it apart, or show it from many angles at once.", "ask": ["Where would you slice it?", "What if you put the pieces back in the wrong order?"], "example": "A sneaker sliced like a loaf of bread, the slices spread apart.", "whatif": "What if {s} were cut apart and ___?", "look": [["Pablo Picasso", "his Cubist portraits"], ["David Hockney", "his photo collages, 1980s"]]}, {"id": "isolate", "name": "Isolate", "plain": "Zoom in on one part", "family": "form", "does": "Crop in close. Show only one small part and let it fill the whole picture.", "ask": ["Which tiny detail tells the whole story?", "What do you see when you get really close?"], "example": "Only the worn-out heel, painted as big as a poster.", "whatif": "What if you showed only the ___ of {s}?", "look": [["Georgia O'Keeffe", "her close-up flower paintings"]]}, {"id": "distort", "name": "Distort", "plain": "Bend it out of shape", "family": "form", "does": "Stretch, squash, twist, melt, crack or crumple it until it is out of its true shape.", "ask": ["What if it were longer, flatter or rounder?", "What if it melted, burned or got crushed?"], "example": "A sneaker melting over the edge of a table.", "whatif": "What if {s} were stretched, melted or ___?", "look": [["Salvador Dalí", "The Persistence of Memory, 1931"], ["Fernando Botero", "his rounded figures"]]}, {"id": "combine", "name": "Combine", "plain": "Put things together", "family": "mix", "does": "Join two or more things, materials or ideas into one artwork.", "ask": ["What could share a space with it?", "Which materials have never met each other?"], "example": "A sneaker and a skateboard joined into one object.", "whatif": "What if {s} were joined with ___ into one thing?", "look": [["Robert Rauschenberg", "Monogram, 1955–59"], ["Nick Cave", "Soundsuits"]]}, {"id": "hybridize", "name": "Hybridize", "plain": "Cross it with something", "family": "mix", "does": "Cross it with something from a completely different world, like a living thing with a machine.", "ask": ["What would you get if you crossed it with an animal?", "Or with a plant, a building, a food?"], "example": "Half sneaker, half shark.", "whatif": "What if you crossed {s} with ___?", "look": [["Patricia Piccinini", "her imagined creatures"], ["Giuseppe Arcimboldo", "Vertumnus, 1590–91"]]}, {"id": "superimpose", "name": "Superimpose", "plain": "Layer one over another", "family": "mix", "does": "Lay one image over another so both show through and make a new meaning.", "ask": ["What image could you see through it?", "What two times or places could overlap?"], "example": "The pattern of a sneaker sole printed over a map of your city.", "whatif": "What if {s} were layered over ___?", "look": [["Romare Bearden", "The Prevalence of Ritual series, 1964"], ["Hannah Höch", "her photomontages"]]}, {"id": "substitute", "name": "Substitute", "plain": "Swap what it's made of", "family": "mix", "does": "Replace all or part of it with another material, object or idea.", "ask": ["What else could it be made of?", "What part could you swap for something unexpected?"], "example": "A sneaker made out of bread.", "whatif": "What if {s} were made out of ___?", "look": [["Vik Muniz", "Pictures of Chocolate"], ["El Anatsui", "his bottle-cap 'cloths'"]]}, {"id": "transfer", "name": "Transfer", "plain": "Move it somewhere new", "family": "mix", "does": "Put it in a place, time or culture where it doesn't belong, and look at it with new eyes.", "ask": ["Where is the last place anyone would expect it?", "How would it look 1,000 years ago, or in the future?"], "example": "A sneaker on a museum pedestal, lit like a crown jewel.", "whatif": "What if {s} turned up in ___?", "look": [["Marcel Duchamp", "Fountain, 1917"], ["Do Ho Suh", "his fabric copies of the homes he has lived in"]]}, {"id": "symbolize", "name": "Symbolize", "plain": "Make it stand for something", "family": "meaning", "does": "Turn it into a symbol: an image that stands for a bigger idea, feeling or group.", "ask": ["What bigger idea could it stand for?", "Is it a symbol everyone knows, or a private one only you understand?"], "example": "A sneaker as a symbol of running away from home, or towards a dream.", "whatif": "What if {s} stood for ___?", "look": [["Keith Haring", "Radiant Baby"], ["Shepard Fairey", "Obey Giant"]]}, {"id": "mythologize", "name": "Mythologize", "plain": "Make it a legend", "family": "meaning", "does": "Treat an ordinary thing like a hero, an icon or a sacred object.", "ask": ["How would you make it look famous or holy?", "What legend could people tell about it?"], "example": "A golden sneaker on an altar: the shoe that never wore out.", "whatif": "What if {s} were a legend, famous because ___?", "look": [["Andy Warhol", "Marilyn Diptych, 1962"], ["Kehinde Wiley", "portraits of everyday people in heroic poses"]]}, {"id": "parody", "name": "Parody", "plain": "Make fun of it", "family": "meaning", "does": "Turn it into a visual joke. Copy something famous and change it to make people laugh or think.", "ask": ["What is funny or silly about it?", "Which famous image or ad could you mock?"], "example": "A shiny sneaker ad that sells the smell of old socks.", "whatif": "What if {s} were turned into a joke about ___?", "look": [["Marcel Duchamp", "L.H.O.O.Q., 1919"]]}, {"id": "contradict", "name": "Contradict", "plain": "Make it do the opposite", "family": "meaning", "does": "Reverse its job, break the laws of nature, or make it impossible to use.", "ask": ["What is its job? How could it do the opposite?", "What if gravity, time or size stopped working?"], "example": "A sneaker made of glass, so you could never walk in it.", "whatif": "What if {s} did the opposite of its job, like ___?", "look": [["Meret Oppenheim", "Object (the fur teacup), 1936"], ["René Magritte", "Time Transfixed, 1938"]]}, {"id": "analogize", "name": "Analogize", "plain": "Compare it to something", "family": "meaning", "does": "Find how it is like something very different, then show it that way. A visual metaphor.", "ask": ["What is it secretly like?", "Finish this: it is a ___ because ___."], "example": "A sneaker drawn as a boat: the sole is the hull and the laces are the ropes.", "whatif": "What if {s} were like a ___?", "look": [["Frida Kahlo", "The Wounded Deer, 1946"]]}, {"id": "disguise", "name": "Disguise", "plain": "Hide it", "family": "meaning", "does": "Camouflage it, hide it in plain sight, or make it pretend to be something else.", "ask": ["Where could it blend in so well no one notices?", "What could it pretend to be?"], "example": "A sneaker painted to vanish into a pile of autumn leaves.", "whatif": "What if {s} were hidden inside ___?", "look": [["Liu Bolin", "Hiding in the City series"], ["Bev Doolittle", "her camouflage paintings"]]}, {"id": "animate", "name": "Animate", "plain": "Give it a personality", "family": "life", "does": "Treat an object like a living thing with a face, feelings, moods and a life of its own.", "ask": ["What kind of personality would it have?", "How does it feel at the end of the day?"], "example": "A sneaker with a tired face, flopped over after PE class.", "whatif": "What if {s} came alive and felt ___?", "look": [["Boris Artzybasheff", "his machines with faces"], ["Pixar", "Luxo Jr., 1986"]]}, {"id": "empathize", "name": "Empathize", "plain": "Be it", "family": "life", "does": "Imagine you are it. What does it see, feel, fear or want?", "ask": ["What does the world look like from where it is?", "What has it been through?"], "example": "The world seen from inside a sneaker on a rainy day.", "whatif": "What if you were {s}? You would feel ___.", "look": [["Edward Weston", "Pepper No. 30, 1930"], ["Käthe Kollwitz", "her prints of mothers and children"]]}, {"id": "metamorphose", "name": "Metamorphose", "plain": "Show it changing", "family": "life", "does": "Show it in the middle of changing into something else: growing, aging, transforming.", "ask": ["What could it slowly become?", "What does it look like halfway there?"], "example": "A sneaker turning into a bird across five drawings.", "whatif": "What if {s} were slowly turning into ___?", "look": [["M.C. Escher", "Metamorphosis II, 1939–40"], ["Gian Lorenzo Bernini", "Apollo and Daphne, 1622–25"]]}, {"id": "fantasize", "name": "Fantasize", "plain": "Ask 'what if…?'", "family": "life", "does": "Let it go wild. Imagine the strangest, most impossible version you can think of.", "ask": ["What is the most ridiculous thing it could do?", "What rules of the real world could you break?"], "example": "Sneakers growing on trees, ready to pick when they're ripe.", "whatif": "What if {s} ___?", "look": [["Hieronymus Bosch", "The Garden of Earthly Delights"], ["Shaun Tan", "The Arrival, 2006"]]}, {"id": "prevaricate", "name": "Prevaricate", "plain": "Tell a tall tale", "family": "life", "does": "Make up a story about it and present it as if it were true: a fake history, a fake discovery.", "ask": ["What story could you invent about where it came from?", "How would you make people half believe it?"], "example": "A museum label claiming this sneaker was the first one worn on the Moon.", "whatif": "What if people believed that {s} ___?", "look": [["Joan Fontcuberta", "Fauna, 1987 (invented animals with 'scientific' records)"], ["Duane Hanson", "his life-like sculptures of people"]]}]};
-  const INK = { form: "#946B00", mix: "#B8461F", meaning: "#4A55B0", life: "#2E6A50" };
-  document.getElementById("shoeDefs").innerHTML = SHOE_DEF;
+  const DATA = {"families": {"form": {"name": "Change the shape", "color": "butter", "blurb": "Work on what it looks like."}, "mix": {"name": "Mix it with something", "color": "peach", "blurb": "Bring in something from somewhere else."}, "meaning": {"name": "Change the meaning", "color": "lavender", "blurb": "Make it say something different."}, "life": {"name": "Bring it to life", "color": "mint", "blurb": "Give it feelings, change or a story."}}, "triggers": [{"id": "subtract", "name": "Subtract", "plain": "Take parts away", "family": "form", "does": "Remove, simplify or leave things out until only the most important part is left.", "ask": ["What could you take away and still recognize it?", "What is the fewest lines or shapes that could show it?"], "example": "A sneaker drawn with only five lines.", "whatif": "What if {s} lost everything except ___?", "look": [["Piet Mondrian", "his tree paintings, 1908–1913"], ["Henri Matisse", "The Snail, 1953"]]}, {"id": "repeat", "name": "Repeat", "plain": "Do it again and again", "family": "form", "does": "Repeat a shape, color, image or idea. Echo it, copy it, make a pattern or a crowd.", "ask": ["What happens when there are a hundred of them?", "Does each copy change a little, or stay the same?"], "example": "A wall of 100 sneakers, each a slightly different color.", "whatif": "What if there were a hundred of {s}, and each one ___?", "look": [["Yayoi Kusama", "Infinity Mirror Rooms"], ["Andy Warhol", "Campbell's Soup Cans, 1962"]]}, {"id": "add", "name": "Add", "plain": "Give it more", "family": "form", "does": "Add something to it. Extend it, decorate it, give it extra parts it never had.", "ask": ["What could you attach, grow or build onto it?", "What would surprise people if it were added?"], "example": "A sneaker with wings, extra laces and a tiny front door.", "whatif": "What if {s} had ___ added to it?", "look": [["Man Ray", "Gift, 1921"], ["Nick Cave", "Soundsuits"]]}, {"id": "scale", "name": "Change scale", "plain": "Make it huge or tiny", "family": "form", "does": "Make it much bigger or much smaller than it really is, or change the size of one part.", "ask": ["What would it be like as big as a building?", "What if it fit on your fingertip?"], "example": "A sneaker big enough for a family to live in.", "whatif": "What if {s} were as big as ___?", "look": [["Claes Oldenburg & Coosje van Bruggen", "Spoonbridge and Cherry, 1985–88"], ["Ron Mueck", "A Girl, 2006"]]}, {"id": "fragment", "name": "Fragment", "plain": "Break it into pieces", "family": "form", "does": "Cut it up, split it, take it apart, or show it from many angles at once.", "ask": ["Where would you slice it?", "What if you put the pieces back in the wrong order?"], "example": "A sneaker sliced like a loaf of bread, the slices spread apart.", "whatif": "What if {s} were cut apart and ___?", "look": [["Pablo Picasso", "his Cubist portraits"], ["David Hockney", "his photo collages, 1980s"]]}, {"id": "isolate", "name": "Isolate", "plain": "Zoom in on one part", "family": "form", "does": "Crop in close. Show only one small part and let it fill the whole picture.", "ask": ["Which tiny detail tells the whole story?", "What do you see when you get really close?"], "example": "Only the worn-out heel, painted as big as a poster.", "whatif": "What if you showed only the ___ of {s}?", "look": [["Georgia O'Keeffe", "her close-up flower paintings"]]}, {"id": "distort", "name": "Distort", "plain": "Bend it out of shape", "family": "form", "does": "Stretch, squash, twist, melt, crack or crumple it until it is out of its true shape.", "ask": ["What if it were longer, flatter or rounder?", "What if it melted, stretched or got crushed?"], "example": "A sneaker melting over the edge of a table.", "whatif": "What if {s} were stretched, melted or ___?", "look": [["Salvador Dalí", "The Persistence of Memory, 1931"], ["Fernando Botero", "his rounded figures"]]}, {"id": "combine", "name": "Combine", "plain": "Put things together", "family": "mix", "does": "Join two or more things, materials or ideas into one artwork.", "ask": ["What could share a space with it?", "Which materials have never met each other?"], "example": "A sneaker and a skateboard joined into one object.", "whatif": "What if {s} were joined with ___ into one thing?", "look": [["Robert Rauschenberg", "Monogram, 1955–59"], ["Nick Cave", "Soundsuits"]]}, {"id": "hybridize", "name": "Hybridize", "plain": "Cross it with something", "family": "mix", "does": "Cross it with something from a completely different world, like a living thing with a machine.", "ask": ["What would you get if you crossed it with an animal?", "Or with a plant, a building, a food?"], "example": "Half sneaker, half shark.", "whatif": "What if you crossed {s} with ___?", "look": [["Patricia Piccinini", "her imagined creatures"], ["Giuseppe Arcimboldo", "Vertumnus, 1590–91"]]}, {"id": "superimpose", "name": "Superimpose", "plain": "Layer one over another", "family": "mix", "does": "Lay one image over another so both show through and make a new meaning.", "ask": ["What image could you see through it?", "What two times or places could overlap?"], "example": "The pattern of a sneaker sole printed over a map of your city.", "whatif": "What if {s} were layered over ___?", "look": [["Romare Bearden", "The Prevalence of Ritual series, 1964"], ["Hannah Höch", "her photomontages"]]}, {"id": "substitute", "name": "Substitute", "plain": "Swap what it's made of", "family": "mix", "does": "Replace all or part of it with another material, object or idea.", "ask": ["What else could it be made of?", "What part could you swap for something unexpected?"], "example": "A sneaker made out of bread.", "whatif": "What if {s} were made out of ___?", "look": [["Vik Muniz", "Pictures of Chocolate"], ["El Anatsui", "his bottle-cap 'cloths'"]]}, {"id": "transfer", "name": "Transfer", "plain": "Move it somewhere new", "family": "mix", "does": "Put it in a place, time or culture where it doesn't belong, and look at it with new eyes.", "ask": ["Where is the last place anyone would expect it?", "How would it look 1,000 years ago, or in the future?"], "example": "A sneaker on a museum pedestal, lit like a crown jewel.", "whatif": "What if {s} turned up in ___?", "look": [["Marcel Duchamp", "Bicycle Wheel, 1913"], ["Do Ho Suh", "his fabric copies of the homes he has lived in"]]}, {"id": "symbolize", "name": "Symbolize", "plain": "Make it stand for something", "family": "meaning", "does": "Turn it into a symbol: an image that stands for a bigger idea, feeling or group.", "ask": ["What bigger idea could it stand for?", "Is it a symbol everyone knows, or a private one only you understand?"], "example": "A sneaker as a symbol of running away from home, or towards a dream.", "whatif": "What if {s} stood for ___?", "look": [["Keith Haring", "Radiant Baby"], ["Shepard Fairey", "Obey Giant"]]}, {"id": "mythologize", "name": "Mythologize", "plain": "Make it a legend", "family": "meaning", "does": "Treat an ordinary thing like a hero, an icon or a sacred object.", "ask": ["How would you make it look famous or holy?", "What legend could people tell about it?"], "example": "A golden sneaker on an altar: the shoe that never wore out.", "whatif": "What if {s} were a legend, famous because ___?", "look": [["Andy Warhol", "Marilyn Diptych, 1962"], ["Kehinde Wiley", "portraits of everyday people in heroic poses"]]}, {"id": "parody", "name": "Parody", "plain": "Give it a funny twist", "family": "meaning", "does": "Turn it into a friendly visual joke. Copy something famous and change it to make people laugh or think.", "ask": ["What is funny or silly about it?", "Which famous image or ad could you copy and change?"], "example": "A shiny sneaker ad that sells the smell of old socks.", "whatif": "What if {s} were turned into a joke about ___?", "look": [["Marcel Duchamp", "his Mona Lisa with a moustache, 1919"]]}, {"id": "contradict", "name": "Contradict", "plain": "Make it do the opposite", "family": "meaning", "does": "Reverse its job, break the laws of nature, or make it impossible to use.", "ask": ["What is its job? How could it do the opposite?", "What if gravity, time or size stopped working?"], "example": "A sneaker made of glass, so you could never walk in it.", "whatif": "What if {s} did the opposite of its job, like ___?", "look": [["Meret Oppenheim", "Object (the fur teacup), 1936"], ["René Magritte", "Time Transfixed, 1938"]]}, {"id": "analogize", "name": "Analogize", "plain": "Compare it to something", "family": "meaning", "does": "Find how it is like something very different, then show it that way. A visual metaphor.", "ask": ["What is it secretly like?", "Finish this: it is a ___ because ___."], "example": "A sneaker drawn as a boat: the sole is the hull and the laces are the ropes.", "whatif": "What if {s} were like a ___?", "look": [["Frida Kahlo", "The Wounded Deer, 1946"]]}, {"id": "disguise", "name": "Disguise", "plain": "Hide it", "family": "meaning", "does": "Camouflage it, hide it in plain sight, or make it pretend to be something else.", "ask": ["Where could it blend in so well no one notices?", "What could it pretend to be?"], "example": "A sneaker painted to vanish into a pile of autumn leaves.", "whatif": "What if {s} were hidden inside ___?", "look": [["Liu Bolin", "Hiding in the City series"], ["Bev Doolittle", "her camouflage paintings"]]}, {"id": "animate", "name": "Animate", "plain": "Give it a personality", "family": "life", "does": "Treat an object like a living thing with a face, feelings, moods and a life of its own.", "ask": ["What kind of personality would it have?", "How does it feel at the end of the day?"], "example": "A sneaker with a tired face, flopped over after PE class.", "whatif": "What if {s} came alive and felt ___?", "look": [["Boris Artzybasheff", "his machines with faces"], ["Pixar", "Luxo Jr., 1986"]]}, {"id": "empathize", "name": "Empathize", "plain": "Be it", "family": "life", "does": "Imagine you are it. What does it see, feel, fear or want?", "ask": ["What does the world look like from where it is?", "What has it been through?"], "example": "The world seen from inside a sneaker on a rainy day.", "whatif": "What if you were {s}? You would feel ___.", "look": [["Edward Weston", "Pepper No. 30, 1930"], ["Käthe Kollwitz", "her prints of mothers and children"]]}, {"id": "metamorphose", "name": "Metamorphose", "plain": "Show it changing", "family": "life", "does": "Show it in the middle of changing into something else: growing, aging, transforming.", "ask": ["What could it slowly become?", "What does it look like halfway there?"], "example": "A sneaker turning into a bird across five drawings.", "whatif": "What if {s} were slowly turning into ___?", "look": [["M.C. Escher", "Metamorphosis II, 1939–40"]]}, {"id": "fantasize", "name": "Fantasize", "plain": "Ask 'what if…?'", "family": "life", "does": "Let it go wild. Imagine the strangest, most impossible version you can think of.", "ask": ["What is the most ridiculous thing it could do?", "What rules of the real world could you break?"], "example": "Sneakers growing on trees, ready to pick when they're ripe.", "whatif": "What if {s} ___?", "look": [["René Magritte", "Golconda, 1953"], ["Shaun Tan", "The Arrival, 2006"]]}, {"id": "prevaricate", "name": "Prevaricate", "plain": "Tell a tall tale", "family": "life", "does": "Make up a story about it and present it as if it were true: a fake history, a fake discovery.", "ask": ["What story could you invent about where it came from?", "How would you make people half believe it?"], "example": "A museum label claiming this sneaker was the first one worn on the Moon.", "whatif": "What if people believed that {s} ___?", "look": [["Joan Fontcuberta", "Fauna, 1987 (invented animals with 'scientific' records)"], ["Duane Hanson", "his life-like sculptures of people"]]}]};
+  const ENG = {"questions": [{"id": "pocket", "kind": "t", "ask": "Something in your bag or pocket right now", "eg": ["my earbuds", "my keys", "a crumpled receipt", "my lucky pen", "my student ID", "a half-eaten snack"], "why": ["self", "real"]}, {"id": "kept", "kind": "t", "ask": "Something you have kept since you were little", "eg": ["my first stuffed animal", "my baby blanket", "a toy car", "a picture book", "a music box", "my old drawings"], "why": ["remember", "self"]}, {"id": "food", "kind": "t", "pre": "", "ask": "A food your family makes", "eg": ["my grandmother's dumplings", "dad's fried rice", "beef noodle soup", "my birthday cake", "instant noodles", "mom's curry"], "why": ["tradition", "remember"]}, {"id": "old", "kind": "t", "ask": "Something at home that is older than you", "eg": ["the rice cooker", "the family sofa", "a photo album", "grandpa's chair", "the kitchen clock", "an old suitcase"], "why": ["history", "remember"]}, {"id": "daily", "kind": "t", "ask": "Something you use every single day", "eg": ["my phone", "my sneakers", "my toothbrush", "my water bottle", "my headphones", "my school bag"], "why": ["real", "think"]}, {"id": "broken", "kind": "t", "ask": "Something broken that you still have not thrown away", "eg": ["my cracked phone case", "a one-armed robot toy", "my old glasses", "a stopped watch", "a snapped skateboard", "a faded T-shirt"], "why": ["remember", "real"]}, {"id": "laugh", "kind": "b", "ask": "Someone who makes you laugh", "eg": ["my little brother", "my best friend", "my uncle", "my dog", "my grandfather", "my cousin"], "why": ["someone", "laugh"]}, {"id": "barely", "kind": "b", "ask": "Someone who helps you every day", "eg": ["the bus driver", "the security guard", "the cafeteria staff", "my neighbor", "the crossing guard", "the librarian"], "why": ["someone", "understand"]}, {"id": "miss", "kind": "b", "ask": "Someone you look up to", "eg": ["my grandmother", "my coach", "my big sister", "my uncle", "my first teacher", "my favorite author"], "why": ["someone", "ideal"]}, {"id": "animal", "kind": "b", "pre": "a", "ask": "An animal you would be for one day", "eg": ["an octopus", "a street cat", "an eagle", "a sloth", "a whale", "a gecko"], "why": ["self", "dream"]}, {"id": "weekly", "kind": "p", "ask": "A place you go every week", "eg": ["the basketball court", "the night market", "the convenience store", "my grandparents' apartment", "the swimming pool", "the music room"], "why": ["real", "remember"]}, {"id": "myself", "kind": "p", "ask": "The spot where you feel most like yourself", "eg": ["my bedroom at night", "the back seat of the car", "the rooftop", "the library corner", "the kitchen table", "the school field"], "why": ["self", "spiritual"]}, {"id": "pass", "kind": "p", "ask": "A place you pass on the way to school", "eg": ["the bus stop", "the old temple", "the bridge", "the bakery", "the park", "the busy crossing"], "why": ["surprise", "nature"]}, {"id": "replay", "kind": "m", "ask": "A moment you would replay if you could", "eg": ["the last day of summer", "scoring the winning goal", "a family dinner", "my first sleepover", "a day at the beach", "the day we got our dog"], "why": ["remember", "history"]}, {"id": "annoy", "kind": "m", "ask": "A small everyday thing that annoys you", "eg": ["slow wifi", "tangled earbuds", "waking up at 6 a.m.", "wet socks", "a wobbly desk", "waiting in line"], "why": ["real", "laugh"]}, {"id": "afraid", "kind": "m", "ask": "Something that scared you when you were little", "eg": ["the dark", "thunderstorms", "the deep end of the pool", "the vacuum cleaner", "the school stage", "automatic hand dryers"], "why": ["remember", "laugh"]}, {"id": "secret", "kind": "m", "ask": "Something you could happily do for hours", "eg": ["drawing dragons", "shooting free throws", "building with toy bricks", "baking cookies", "folding paper cranes", "practicing the drums"], "why": ["self", "teach"]}, {"id": "sound", "kind": "m", "ask": "A sound you would recognize anywhere", "eg": ["my mom calling my name", "the school bell", "rain on the window", "the ice cream truck song", "my dad's car arriving", "the kettle boiling"], "why": ["remember", "spiritual"]}], "starters": {"t": ["my sneakers", "my grandmother's rice cooker", "my phone", "my first toy", "my school bag", "an old photo"], "b": ["my little brother", "my best friend", "my grandfather", "the bus driver", "a street vendor", "my dog"], "p": ["my bedroom at night", "the school stairwell", "a night market", "the beach in winter", "the bus stop", "my street"], "m": ["my first day at a new school", "a family meal", "getting lost", "moving house", "the night before a test", "the last day of summer"]}, "ideas": {"subtract": [["t", "{s} lost everything except one part: the part you would miss most"], ["tb", "you drew {s} using only {few}"], ["tbp", "{s} were shown only as a shadow or an outline"], ["b", "you showed {s} without a face: only hands, shoes or one favorite object"], ["p", "you drew {s} with every person and object erased, and only light and shadow left"], ["m", "you showed {s} with no people at all: only the things left behind"], ["m", "you had to show {s} using only {few}"]], "repeat": [["t", "you made a hundred copies of {s}, each one a little more {more}"], ["t", "{s} were repeated into a pattern, like wallpaper for a whole room"], ["b", "a whole crowd were made of copies of {s}, each in a different mood"], ["p", "{s} repeated forever in every direction, like a room of mirrors"], ["m", "{s} happened a hundred times in one picture"], ["tbp", "you drew {s} every day for a week and showed all seven side by side"]], "add": [["t", "{s} grew {addon}"], ["t", "{s} were covered in decoration until you could barely see what is underneath"], ["b", "{s} had {addonb}"], ["p", "{s} had a secret extra door: where would it lead?"], ["p", "something impossible were growing in the middle of {s}"], ["m", "{s} came with a soundtrack, a smell and a warning label"]], "scale": [["t", "{s} were as big as {big}, and people could walk inside"], ["tb", "{s} were as small as {tiny}"], ["t", "{s} were bigger than {place}"], ["b", "{s} were as tall as {big}"], ["p", "{s} were small enough to fit inside {box}"], ["p", "you were the size of an ant inside {s}"], ["m", "{s} filled the entire sky"], ["m", "{s} were small enough to keep in {box}"]], "fragment": [["t", "{s} were sliced like a loaf of bread, with the slices spread apart"], ["t", "{s} were taken apart, and every piece laid out in neat rows"], ["tp", "{s} were cut into pieces and put back together in the wrong order"], ["bp", "you showed {s} from six angles at once, like a broken mirror"], ["m", "{s} were shown in broken pieces, like a smashed plate"]], "isolate": [["t", "you zoomed in on one worn-out corner of {s} and made it fill a whole poster"], ["t", "you showed only the part of {s} that hands touch most"], ["b", "you made a portrait of {s} showing only one part: the hands, the eyes or the back of the head"], ["b", "you showed only one small detail of {s}: the one everybody recognizes"], ["p", "you showed only one small corner of {s}: the corner only you notice"], ["m", "you showed only one tiny detail of {s}: the detail no one else would remember"]], "distort": [["t", "{s} were {bent}"], ["tbp", "{s} were seen through {lens}"], ["b", "you stretched or squashed a portrait of {s} to show a mood"], ["p", "{s} were {bentp}"], ["m", "{s} were stretched so that one second filled the whole picture"]], "combine": [["t", "{s} and {thing} were joined into one single object"], ["t", "{s} were built entirely out of {things}"], ["b", "you made a portrait of {s} built out of {things}"], ["p", "{s} and {place} were joined into one place"], ["b", "{s} and {being} were combined into one portrait, half and half"], ["m", "{s} and {moment} happened in the same picture"]], "hybridize": [["t", "you crossed {s} with {animal}"], ["b", "you drew {s} as the animal they are most like"], ["t", "you crossed {s} with {other}"], ["b", "{s} were part robot, with friendly gears and wires showing"], ["p", "you crossed {s} with {hybplace}"]], "superimpose": [["t", "the outline of {s} were filled with {pattern}"], ["tb", "a drawing of {s} were layered over a picture of {place}"], ["b", "a portrait of {s} were layered over {pattern}"], ["p", "{s} today were layered over {s} a hundred years ago"], ["p", "a map of {s} were drawn across a portrait of {being}"], ["m", "{s} were layered over a map of {place}"]], "substitute": [["t", "{s} were made entirely out of {material}"], ["b", "you made a portrait of {s} out of {material}"], ["p", "you built a model of {s} out of {material}"], ["m", "you had to show {s} using only {material}"]], "transfer": [["tb", "{s} turned up {where}"], ["tb", "{s} showed up in the middle of {place}"], ["t", "{s} were dug up by archaeologists a thousand years from now"], ["b", "{s} lived {era}"], ["p", "{s} were picked up and dropped {where}"], ["p", "you showed {s} as it would look {era}"], ["m", "{s} happened {where}"], ["m", "{s} happened {era}"]], "symbolize": [["tp", "{s} stood for {bigidea}"], ["t", "{s} were on a flag: what would the flag stand for?"], ["b", "you showed {s} as one single object instead of a face"], ["b", "you designed a personal flag for {s}"], ["b", "you showed {s} as {thing}: the one object that says everything"], ["m", "you showed {s} as one single object"], ["m", "you invented a symbol for {s}, simple enough to draw in five seconds"]], "mythologize": [["t", "{s} sat on a golden pedestal, glowing like a priceless treasure"], ["t", "{s} were the lost treasure in an old legend"], ["tb", "{s} had a giant statue in the middle of the city"], ["b", "{s} were painted like {hero}"], ["p", "{s} were painted like a legendary kingdom, with golden light"], ["m", "{s} were painted like a legendary event, with heroes and golden light"]], "parody": [["tbp", "{s} were the star of {famous}"], ["t", "you made an ad that sold {s} for all the wrong reasons"], ["tb", "you dropped {s} into a famous painting"], ["m", "{s} were sold in a shiny ad, like a luxury product"], ["m", "you made an official road sign about {s}"]], "contradict": [["t", "{s} were impossible to use: too soft, too heavy or made of glass"], ["t", "{s} did the exact opposite of what everyone expects"], ["b", "you showed {s} doing the last thing anyone would expect"], ["p", "{s} were upside down, with gravity switched off"], ["p", "{s} were the opposite of normal: silent if busy, crowded if empty"], ["m", "you showed {s} as the exact opposite of how it feels"]], "analogize": [["t", "{s} were really {likea}, if you looked the right way"], ["b", "you drew {s} as {likeb}"], ["p", "{s} were a living creature: where would the heart be?"], ["m", "{s} were {likem}"]], "disguise": [["tb", "{s} were hidden somewhere in a crowded picture of {place}"], ["t", "{s} were painted to vanish into the background"], ["t", "{s} pretended to be {thing}"], ["b", "{s} wore a costume that gave everything away"], ["p", "something that does not belong were hidden in a picture of {s}"], ["m", "{s} were hidden inside a picture that looks calm and normal"]], "animate": [["t", "{s} came alive and felt {feeling}"], ["t", "{s} had a face, a mood and a secret"], ["t", "{s} came alive and explored {place} at night"], ["b", "the shadow of {s} had a life of its own"], ["p", "{s} had a face and a mood"], ["p", "{s} came alive at night, when everyone had gone home"], ["m", "{s} were a character with a face and a bad habit"]], "empathize": [["t", "you drew the world from the point of view of {s}"], ["t", "{s} kept a diary about life with you"], ["b", "you drew one ordinary day through the eyes of {s}"], ["b", "you showed {place} through the eyes of {s}"], ["t", "you showed {moment} from the point of view of {s}"], ["p", "{s} could remember everyone who ever passed through"], ["m", "you showed {s} from the point of view of {thing}"], ["m", "you showed {s} the way {being} would remember it"]], "metamorphose": [["t", "{s} were slowly turning into {animal}, shown in five steps"], ["t", "{s} were slowly turning into {thing}"], ["t", "you showed {s} at three ages: brand new, today and a hundred years from now"], ["b", "you showed {s} at three ages in one picture"], ["p", "you showed {s} changing from morning to midnight in one picture"], ["p", "nature slowly took {s} back, year by year"], ["m", "{s} slowly turned into {moment}, across five pictures"]], "fantasize": [["t", "{s} grew on trees, ready to pick when ripe"], ["t", "{s} fell from the sky like rain"], ["t", "{s} could fly, and flocks crossed the sky every autumn"], ["b", "{s} had a secret superpower no one knew about"], ["b", "{s} were the ruler of a tiny hidden world"], ["p", "{s} floated in the sky, tied down with ropes"], ["p", "{s} were underwater, with fish swimming through"], ["m", "{s} never ended"], ["m", "{s} could be bottled and sold in a shop"]], "prevaricate": [["t", "a museum label claimed that {s} once belonged to {owner}"], ["t", "you made a fake science poster presenting {s} as a newly discovered species"], ["tp", "you made a pretend newspaper front page about {s}"], ["b", "you made a pretend history book page about the day {s} saved the city"], ["p", "you made a fake historical plaque for {s}: “On this spot…”"], ["m", "a museum displayed {s} as the most important event in history"]]}, "pools": {"thing": ["an umbrella", "a rice cooker", "a bicycle", "a school bag", "a teapot", "a pair of scissors", "a ladder", "a suitcase", "a desk lamp", "a birdcage"], "being": ["your grandmother", "a small child", "a stranger walking past", "your best friend", "your pet", "your younger self"], "place": ["a night market", "the ocean floor", "your street", "a supermarket", "an empty classroom", "a train station", "a rooftop", "a forest"], "moment": ["a thunderstorm", "the last day of summer", "the night before a test", "a family dinner", "a birthday party", "the first day of school"], "animal": ["an octopus", "a shark", "a pigeon", "a jellyfish", "a snail", "a stray cat", "a moth", "a crab", "a giraffe", "a water buffalo", "a goldfish", "a gecko"], "other": ["a vending machine", "a cactus", "a lighthouse", "a submarine", "a clock", "a tree", "a robot vacuum", "a scooter", "a piano", "a skyscraper"], "material": ["bread", "glass", "ice", "cardboard", "jelly", "mist", "gold", "newspaper", "wire", "candy wrappers", "soap", "clouds", "toy bricks", "old receipts", "moss", "noodles", "bubble wrap", "neon light", "fabric scraps", "bottle caps"], "big": ["a building", "a mountain", "the whole school", "a whale", "a football field", "a cruise ship"], "tiny": ["a grain of rice", "a thumbnail", "a coin", "a matchbox", "an ant", "a button"], "box": ["a matchbox", "a jam jar", "a suitcase", "a snow globe", "a shoebox", "a lunchbox"], "few": ["five lines", "three shapes", "one color and one line", "torn paper and no drawing", "straight lines and no curves", "a single unbroken line"], "more": ["faded", "colorful", "broken", "tiny", "melted", "decorated"], "addon": ["wings", "roots and leaves", "a tiny front door and windows", "a hundred legs", "a tail", "antlers", "a zipper down the middle", "a chimney with smoke"], "addonb": ["wings", "four extra arms", "a crown that keeps growing", "a suit of armor made of everyday things", "a tail", "antlers with things hanging from them"], "bent": ["melting over the edge of a table", "stretched like taffy", "crumpled like a ball of paper", "inflated like a balloon", "twisted into a knot", "squashed flat by something heavy", "cracked like dry mud"], "bentp": ["filled with fog", "frozen solid", "overgrown with plants", "tilted on its side", "melting in the heat", "stretched tall and thin"], "lens": ["a fishbowl", "a cracked phone screen", "a rainy window", "a funhouse mirror", "a glass of water", "a keyhole"], "things": ["kitchen tools", "school supplies", "old toys", "fruit and vegetables", "machine parts", "shoes", "books", "musical instruments"], "hybplace": ["a jungle", "an aquarium", "a spaceship", "a castle", "a theme park", "a giant kitchen"], "pattern": ["a map of your city", "your own handwriting", "a crowd of tiny people", "a night sky", "the veins of a leaf", "pages from an old book"], "where": ["in a museum display case", "at the bottom of the ocean", "on the moon", "on a supermarket shelf", "in the middle of a forest", "inside a fish tank", "in a royal palace", "at a bus stop in the rain", "inside a snow globe", "in an ancient ruin"], "era": ["a thousand years ago", "in the year 3000", "in the age of dinosaurs", "in ancient Egypt", "inside a video game", "in your grandparents' childhood"], "bigidea": ["growing up", "home", "freedom", "friendship", "time passing", "courage", "change", "belonging", "teamwork", "luck", "silence", "kindness"], "hero": ["a king or queen", "a superhero", "a hero from an old legend", "an explorer on a banknote", "a champion on a trading card"], "famous": ["a dramatic movie poster", "a shiny TV ad", "a nature documentary", "a serious museum exhibit", "a video game cover", "a luxury fashion ad", "a travel poster", "a cereal box"], "likea": ["a boat", "a house", "a spaceship", "a musical instrument", "a landscape", "a cage", "a treasure chest", "a city"], "likeb": ["a kind of weather", "a building", "a tree", "a machine", "a planet", "a piece of furniture"], "likem": ["a kind of weather", "a place you could walk into", "a monster", "a machine", "a landscape", "a room with one door"], "feeling": ["sleepy", "proud", "homesick", "nervous before a test", "bored on a Sunday", "shy", "brave", "excited", "hopeful", "grumpy on a Monday"], "owner": ["a king", "an astronaut", "a pirate", "a famous inventor", "a dinosaur", "a time traveler"]}, "triggerWhy": {"subtract": ["elements"], "repeat": ["elements"], "add": ["surprise"], "scale": ["surprise", "think"], "fragment": ["elements"], "isolate": ["think"], "distort": ["elements", "dream"], "combine": ["material"], "hybridize": ["dream", "laugh"], "superimpose": ["remember"], "substitute": ["material"], "transfer": ["surprise", "think"], "symbolize": ["self", "think"], "mythologize": ["someone", "ideal"], "parody": ["laugh", "real"], "contradict": ["think", "laugh"], "analogize": ["explain", "understand"], "disguise": ["surprise"], "animate": ["laugh", "understand"], "empathize": ["understand"], "metamorphose": ["story"], "fantasize": ["dream"], "prevaricate": ["story", "laugh"]}, "whys": [["remember", "Remember", "I want to remember a person, a place or a time in my life"], ["someone", "Someone who matters", "I want to show someone who matters to me"], ["self", "Who I am", "I want to explore who I am"], ["tradition", "Tradition", "it is part of a tradition in my family or culture"], ["story", "Tell a story", "I want to tell a story in my own way"], ["history", "Record history", "this should never be forgotten"], ["teach", "Teach with pictures", "I can show it better than I can say it"], ["explain", "Explain something", "I want to explain how something works or feels"], ["nature", "Beauty of nature", "it is beautiful and people walk past it"], ["spiritual", "The spiritual", "I feel it deeply but can't put it into words"], ["ideal", "The ideal", "I want to show what a perfect version could look like"], ["real", "The real", "people pretend not to see it"], ["think", "Make people think", "I want people to see it in a new way"], ["understand", "Help people understand", "people often misunderstand it"], ["dream", "A dream", "it feels like something from a dream"], ["laugh", "Make people laugh", "it makes me and my friends laugh"], ["surprise", "Surprise people", "I want to surprise people in an everyday place"], ["elements", "Play with the elements", "I want to push line, shape, color or texture as far as it goes"], ["material", "Push a material", "I want to find out what a material can really do"]], "shelves": {"any": {"name": "Any classroom", "forms": [["a pencil drawing", "pencil and an eraser"], ["a collage", "magazines, colored paper and glue"], ["a cardboard sculpture", "cardboard, glue and paint"], ["a clay model", "clay and simple tools"], ["a series of three pictures", "paper and any drawing tools"], ["a painting", "acrylic or tempera paint"], ["a four-panel comic", "ink pens and markers"], ["a wire sculpture", "wire and pliers"], ["a staged photo", "a phone camera and real objects"], ["a big poster", "markers and big paper"], ["a paper cut-out", "colored paper and scissors"], ["a diorama in a shoebox", "a box, cardboard and found objects"], ["something you can wear", "fabric scraps, thread and cardboard"], ["a watercolor", "watercolor and an ink pen"], ["a sculpture from found objects", "things people throw away"], ["a digital drawing", "a drawing app"]], "groups": {"Draw and paint": ["pencil", "colored pencils", "markers", "ink pens", "watercolor", "acrylic paint", "tempera paint"], "Cut and build": ["collage paper", "magazines", "cardboard", "found objects", "clay", "wire", "fabric scraps", "thread"], "Screens": ["a phone camera", "a digital drawing app"]}, "push": [["Use a material the wrong way", "Which material could do a job it was never made for?"], ["Go bigger than you", "What changes when people have to step back?"], ["Go tiny", "What will make people lean in close?"], ["Only found materials", "What do people throw away that could become your art?"], ["Mix 2D and 3D", "Which part wants to come toward the viewer?"], ["Break the rectangle", "What outline would your idea have?"]]}}};
+  const PAPER = { form: "#F5BE1B", mix: "#EE4F2C", meaning: "#7DA7F2", life: "#18A56B" }, DARK = "#17171A", CREAM = "#F6F0E0";
+  const KEY = "iaa-ideagen-v2", MAXSTUFF = 12, MAXKEPT = 6;
+  const E = makeEngine(DATA, ENG);
   const T = DATA.triggers, byId = Object.fromEntries(T.map((t, n) => [t.id, Object.assign(t, { no: n + 1 })]));
-  const KEY = "iaa-whatif-v1";
+  const Q = ENG.questions, qById = Object.fromEntries(Q.map(q => [q.id, q]));
+  const WHY = Object.fromEntries(ENG.whys.map(w => [w[0], w]));
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-  let S = { subject: "", why: "", how: "", name: "", cur: null, bag: [], answers: {}, kept: [] };
-  try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && saved.answers) S = Object.assign(S, saved); } catch (e) {}
-  if (!byId[S.cur]) S.cur = null;
-  S.bag = (S.bag || []).filter(id => byId[id]);
-  S.kept = (S.kept || []).filter(k => byId[k.id]);
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-
+  const demo = /[?&]demo\b/.test(location.search);
+  const paper = id => PAPER[byId[id].family];
+  // A short list of words the tool will not build ideas from. It is a reminder, not a complete filter.
+  const RUDE = /\b(f+u+c*k+\w*|sh[i1]+t+\w*|b[i1]tch\w*|a+ss+(hole)?s?|damn\w*|crap\w*|d[i1]ck\w*|p[i1]ss\w*|bastard\w*|slut\w*|wh[o0]re\w*|sex\w*|porn\w*|nude\w*|naked|suicid\w*|drugs?|vape\w*|vodka)\b/i;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  document.getElementById("shoeDefs").innerHTML = SHOE_DEF;
   $("ruler").innerHTML = Array.from({ length: 80 }, (_, n) => `<span>${n}</span>`).join("");
 
-  // "What if {s} were made out of ___?"  ->  ["what if it were made out of ", "?"]
-  function parts(t) {
-    const it = /hundred of \{s\}/.test(t.whatif) ? "them" : "it";
-    let w = t.whatif.replace("{s}", it); w = w.charAt(0).toLowerCase() + w.slice(1);
-    const [a, b = ""] = w.split("___");
-    return [a, b];
-  }
-
-  function showCard(animate) {
-    const t = byId[S.cur], fam = DATA.families[t.family];
-    document.documentElement.style.setProperty("--fam", INK[t.family]);
-    $("cNo").textContent = `No. ${String(t.no).padStart(2, "0")} of 23`;
-    $("cFam").textContent = fam.name;
-    $("cName").textContent = t.name;
-    $("cPlain").textContent = t.plain;
-    $("cBefore").innerHTML = ART.before;
-    $("cAfter").innerHTML = ART.art(t.id, INK[t.family]);
-    $("cAfter").setAttribute("aria-label", t.example);
-    $("cAsk").innerHTML = t.ask.map(q => `<li>${esc(q)}</li>`).join("");
-    $("cEg").textContent = t.example;
-    $("cLook").innerHTML = "<b>See it done:</b> " + t.look.map(([a, w]) => `${esc(a)}, <i>${esc(w)}</i>`).join("; ");
-    const [a, b] = parts(t);
-    $("tpart").innerHTML = `<span class="trig">${esc(t.name)}:</span> ${esc(a)}<span class="fill" contenteditable="true" spellcheck="true" role="textbox" aria-label="Finish the what if" data-field="answer" data-ph="finish this">${esc(S.answers[t.id] || "")}</span>${esc(b)}`;
-    $("left").textContent = S.bag.length ? `${S.bag.length} cards left in the pile` : "Pile used up. Pull again to shuffle.";
-    renderKept();
-    if (animate && !reduce) $("card").animate(
-      [{ transform: "translateX(-140px) rotate(-16deg)", opacity: 0 }, { transform: "rotate(-1.8deg)", opacity: 1 }],
-      { duration: 380, easing: "cubic-bezier(.2,.8,.3,1)" });
-  }
-
-  function pull() {
-    if (!S.bag.length) S.bag = shuffle(T.map(t => t.id).filter(id => id !== S.cur));
-    S.cur = S.bag.pop(); store(); showCard(true);
-  }
-  function choose(id) { S.cur = id; S.bag = S.bag.filter(x => x !== id); store(); showCard(true); }
-
-  // ---- typing in the blanks ----
-  document.querySelectorAll('#strip > .fill, #strip .sign .fill').forEach(el => el.textContent = S[el.dataset.field] || "");
-  const strip = $("strip");
-  strip.addEventListener("input", e => {
-    const el = e.target, k = el.dataset?.field; if (!k) return;
-    if (!el.textContent.trim() && el.innerHTML !== "") el.innerHTML = "";
-    const v = el.textContent.replace(/\s+/g, " ");
-    if (k === "answer") S.answers[S.cur] = v; else S[k] = v;
-    if (k === "answer") { const kk = S.kept.find(x => x.id === S.cur); if (kk) { kk.answer = v; renderKept(); } }
-    store();
-  });
-  strip.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset?.field) { e.preventDefault(); e.target.blur(); } });
-  strip.addEventListener("paste", e => {
-    if (!e.target.dataset?.field) return;
-    e.preventDefault(); const txt = (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " ");
-    document.execCommand("insertText", false, txt);
-  });
-
-  // ---- reference lists: subjects, reasons why, materials ----
-  // Reasons are written to follow "because ...": [short title, the because-phrase, a question to think with]
-  const WHY = [
-    ["Remember", "I want to remember a person, a place or a time in my life", "What from your childhood do you never want to lose?"],
-    ["Someone who matters", "I want to show someone who matters to me", "Who would you show, and what about them would you reveal?"],
-    ["Who I am", "I want to explore who I am", "Which part of you would surprise people?"],
-    ["Tradition", "it is part of a tradition in my family or culture", "Which tradition matters most to you?"],
-    ["Tell a story", "I want to retell a story from a myth, book, song or poem", "Which story would you retell in your own way?"],
-    ["Record history", "this moment should never be forgotten", "Which moment should people remember?"],
-    ["Teach with pictures", "I can show it better than I can say it", "What do you know that you could show instead of tell?"],
-    ["Explain something", "I want to explain how something works", "What would you explain with a picture?"],
-    ["Beauty of nature", "it is beautiful and people walk past it", "Where do you go to feel calm?"],
-    ["The spiritual", "I feel it deeply but can't put it into words", "What do you feel but find hard to say?"],
-    ["The ideal", "I want to show what a perfect version could look like", "What would the perfect version of something look like?"],
-    ["The real", "people pretend not to see it", "What does everyone around you pretend not to see?"],
-    ["Make people think", "I want people to see it in a new way", "What do you wish people would notice?"],
-    ["Help people understand", "people often misunderstand it", "Who or what do people often misunderstand?"],
-    ["A dream", "it came to me in a dream", "What image from a dream has stuck with you?"],
-    ["Make people laugh", "it makes me and my friends laugh", "What makes you and your friends crack up?"],
-    ["Surprise a place", "I want to surprise people in an everyday place", "Where do people walk past without looking?"],
-    ["Play with the elements", "I want to push line, shape, color or texture as far as it goes", "Which element would you push to the extreme?"],
-    ["Push a material", "I want to find out what a material can really do", "Which material do you want to push to its limits?"]
-  ];
-  const SUBJECTS = {
-    "Something you own": ["my sneakers", "my grandmother's rice cooker", "my phone", "my first toy", "my school bag", "an old photo"],
-    "A person": ["my little brother", "my best friend", "myself at age six", "my grandfather's hands", "the bus driver", "a street vendor"],
-    "A place": ["my bedroom at night", "the 7 a.m. bus ride", "the school stairwell", "a night market", "the beach in winter", "my city from above"],
-    "A memory or feeling": ["my first day at a new school", "a family meal", "getting lost", "moving house", "the night before a test", "the last day of summer"]
-  };
-  const SHELVES = {
-    any: { name: "Any classroom",
-      groups: { "Draw and paint": ["pencil", "colored pencils", "markers", "ink pens", "watercolor", "acrylic paint", "tempera paint"],
-        "Cut and build": ["collage paper", "magazines", "cardboard", "found objects", "clay", "wire", "fabric scraps", "thread"],
-        "Screens": ["a phone camera", "a digital drawing app"] },
-      push: [["Use a material the wrong way", "Which material could do a job it was never made for?"], ["Go bigger than you", "What changes when people have to step back?"],
-        ["Go tiny", "What will make people lean in close?"], ["Only found materials", "What do people throw away that could become your art?"],
-        ["Mix 2D and 3D", "Which part wants to come toward the viewer?"], ["Break the rectangle", "What outline would your idea have?"]] },
-    
-  };
+  // ---- state ----
+  const fresh = () => ({ stuff: [], focus: null, hand: [], kept: [], pick: -1, name: "", shelf: "any", asked: [], q: "pocket", own: false, ownKind: "t", moreWhy: false });
+  let S = fresh();
+  if (!demo) try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && Array.isArray(saved.stuff)) S = Object.assign(S, saved); } catch (e) {}
   if (location.hash === "#tas") S.shelf = "tas";
-  if (!SHELVES[S.shelf]) S.shelf = "any";
-  const sheet = $("sheet"); let openTab = null;
-  const field = k => strip.querySelector(`[data-field="${k}"]`);
-  function setField(k, v) { S[k] = v; field(k).textContent = v; store(); }
-  const matList = () => S.how.trim() ? S.how.trim().split(/\s*,\s*|\s+and\s+/).filter(Boolean) : [];
-  const joinList = xs => xs.length > 1 ? xs.slice(0, -1).join(", ") + " and " + xs.at(-1) : (xs[0] || "");
-  const hasMat = m => matList().some(x => x.toLowerCase() === m.toLowerCase());
-  function toggleMat(m) {
-    const xs = matList();
-    setField("how", joinList(hasMat(m) ? xs.filter(x => x.toLowerCase() !== m.toLowerCase()) : [...xs, m]));
+  if (!ENG.shelves[S.shelf]) S.shelf = "any";
+  if (!qById[S.q]) S.q = "pocket";
+  S.hand = (S.hand || []).filter(d => d && byId[d.trig]);
+  S.kept = (S.kept || []).filter(k => k && byId[k.trig]);
+  if (S.pick >= S.kept.length) S.pick = S.kept.length - 1;
+  const store = () => { if (demo) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const seen = new Set(S.kept.map(k => k.key));
+  const shelf = () => ENG.shelves[S.shelf];
+  const newForm = not => { let f; do { f = E.pick(shelf().forms); } while (not && f[0] === not[0] && shelf().forms.length > 1); return f; };
+  let objN = Math.floor(Math.random() * 4);
+  const nextObj = () => ART.objects[objN++ % ART.objects.length];
+  const dress = d => d && Object.assign(d, { form: newForm(), obj: nextObj() });
+
+  let msgT = 0;
+  function say(t) { $("msg").textContent = t; clearTimeout(msgT); msgT = setTimeout(() => $("msg").textContent = "", 5200); }
+
+  // ---- the question card ----
+  function nextQ() {
+    S.own = false;
+    if (!S.asked.includes(S.q)) S.asked.push(S.q);
+    let pool = Q.filter(q => !S.asked.includes(q.id));
+    if (!pool.length) { S.asked = [S.q]; pool = Q.filter(q => q.id !== S.q); }
+    const count = k => S.stuff.filter(x => x.kind === k).length;
+    const least = Math.min(...pool.map(q => count(q.kind)));
+    S.q = E.pick(pool.filter(q => count(q.kind) === least)).id;
+    store(); renderQ(true);
   }
-  function renderSheet() {
-    document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.tab === openTab)));
-    sheet.hidden = !openTab; if (!openTab) return;
-    if (openTab === "subject") {
-      sheet.innerHTML = `<div class="head"><h4>SUBJECTS</h4><span class="note">Pick one to start, then make it yours.</span></div>` +
-        Object.entries(SUBJECTS).map(([g, xs]) => `<div class="grp"><b>${esc(g)}</b><div class="chips">${xs.map(x =>
-          `<button class="chip${S.subject === x ? " on" : ""}" type="button" data-subj="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`).join("");
-    } else if (openTab === "why") {
-      sheet.innerHTML = `<div class="head"><h4>REASONS WHY</h4><span class="note">Why do artists make art? Pick the closest, then change the words.</span></div>
-        <div class="whys">${WHY.map(([t, p, q], n) => `<button class="why${S.why === p ? " on" : ""}" type="button" data-why="${n}"><b>${esc(t)}</b><span>because ${esc(p)}</span><i>${esc(q)}</i></button>`).join("")}</div>`;
-    } else {
-      const sh = SHELVES[S.shelf];
-      sheet.innerHTML = `<div class="head"><h4>MATERIALS</h4>${Object.keys(SHELVES).length > 1 ? `<div class="shelfpick" role="group" aria-label="Which shelf">${Object.entries(SHELVES).map(([k, v]) =>
-          `<button type="button" data-shelf="${k}" aria-pressed="${k === S.shelf}">${esc(v.name)}</button>`).join("")}</div>` : ""}</div>
-        <div class="grp"><span class="note">Tap to add or remove. Mix more than one.</span></div>` +
-        Object.entries(sh.groups).map(([g, xs]) => `<div class="grp"><b>${esc(g)}</b><div class="chips">${xs.map(x =>
-          `<button class="chip${hasMat(x) ? " on" : ""}" type="button" data-mat="${esc(x)}" aria-pressed="${hasMat(x)}">${esc(x)}</button>`).join("")}</div></div>`).join("") +
-        `<div class="grp"><b>Push it further</b><ul class="push">${sh.push.map(([t, q]) => `<li><b>${esc(t)}.</b> ${esc(q)}</li>`).join("")}</ul></div>`;
+  function renderQ(animate) {
+    const q = qById[S.q];
+    $("qAsk").textContent = S.own ? "What is your subject?" : q.ask + "?";
+    $("kinds").hidden = !S.own;
+    document.querySelectorAll("#kinds button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === S.ownKind)));
+    const person = (S.own ? S.ownKind : q.kind) === "b";
+    $("qOr").hidden = S.own && !person;
+    $("qOr").textContent = person ? (S.own ? "Choose someone who would be happy to see it." : "or tap one. Choose someone who would be happy to see it.") : "or tap one";
+    $("qEg").innerHTML = S.own ? "" : q.eg.map(x => `<button class="chip" type="button" data-eg="${esc(x)}">${esc(x)}</button>`).join("");
+    $("qOwn").textContent = S.own ? "ask me a question instead" : "I already have a subject";
+    $("qCount").textContent = S.stuff.length ? `${S.stuff.length} added` : "";
+    if (animate && !reduce) $("qAsk").animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
+  }
+  function addStuff(raw, ready) {
+    const q = qById[S.q], kind = S.own ? S.ownKind : q.kind;
+    const text = ready ? raw : E.tidy(raw, kind, S.own ? undefined : q.pre);
+    if (!text) { say("Write something first, or tap one."); $("qIn").focus(); return; }
+    if (!ready && RUDE.test(text)) { say("Keep it school-friendly. Try a different word."); $("qIn").select(); return; }
+    let item = S.stuff.find(x => x.text.toLowerCase() === text.toLowerCase());
+    if (!item) {
+      if (S.stuff.length >= MAXSTUFF) { say("That's plenty of stuff. Remove one to add another."); return; }
+      item = { id: uid(), text, kind, q: S.own ? null : q.id }; S.stuff.push(item);
     }
+    $("qIn").value = ""; S.focus = null;
+    S.hand = E.deal(S.stuff, 3, { seen, feature: item }).map(dress);
+    renderStuff(); renderHand(true);
+    if ($("hand").getBoundingClientRect().top > innerHeight * .6) $("hand").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    say(S.stuff.length === 1 ? "Three ideas about it. Press Next move to flip through more." : "New ideas dealt. Your things can now mix with each other.");
+    nextQ();
   }
-  document.querySelector(".tabs").addEventListener("click", e => {
-    const b = e.target.closest("[data-tab]"); if (!b) return;
-    openTab = openTab === b.dataset.tab ? null : b.dataset.tab; renderSheet();
+  $("qForm").addEventListener("submit", e => { e.preventDefault(); addStuff($("qIn").value); });
+  $("qEg").addEventListener("click", e => { const b = e.target.closest("[data-eg]"); if (b) addStuff(b.dataset.eg, true); });
+  $("qNext").addEventListener("click", nextQ);
+  $("qOwn").addEventListener("click", () => { if (S.own) return nextQ(); S.own = true; renderQ(true); $("qIn").focus(); });
+  $("kinds").addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (b) { S.ownKind = b.dataset.kind; renderQ(); $("qIn").focus(); } });
+
+  // ---- your stuff ----
+  const focusItem = () => S.stuff.find(x => x.id === S.focus) || null;
+  function renderStuff() {
+    $("bits").innerHTML = S.stuff.map(x => `<div class="bit${x.id === S.focus ? " on" : ""}"><button class="t" type="button" data-focus="${x.id}" aria-pressed="${x.id === S.focus}">${esc(x.text)}</button><button class="x" type="button" data-drop="${x.id}" aria-label="Remove ${esc(x.text)}">×</button></div>`).join("");
+    const f = focusItem();
+    $("stuffNote").textContent = !S.stuff.length ? "" : f ? "Tap it again to mix everything." : S.stuff.length < 3 ? "Three or four things is plenty." : "Tap one to get ideas only about it.";
+    $("about").textContent = f ? `only about ${f.text}` : S.stuff.length ? "" : "";
+    $("qCount").textContent = S.stuff.length ? `${S.stuff.length} added` : "";
+  }
+  $("bits").addEventListener("click", e => {
+    const f = e.target.closest("[data-focus]"), d = e.target.closest("[data-drop]");
+    if (f) { S.focus = S.focus === f.dataset.focus ? null : f.dataset.focus; renderStuff(); dealNow(); }
+    if (d) { S.stuff = S.stuff.filter(x => x.id !== d.dataset.drop); if (S.focus === d.dataset.drop) S.focus = null; store(); renderStuff(); }
   });
-  sheet.addEventListener("click", e => {
-    const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.subj) { setField("subject", t.dataset.subj); say("Now change it to make it yours."); }
-    else if (t.dataset.why) { setField("why", WHY[+t.dataset.why][1]); say("Now change the words so they're yours."); }
-    else if (t.dataset.mat) toggleMat(t.dataset.mat);
-    else if (t.dataset.shelf) { S.shelf = t.dataset.shelf; store(); }
-    renderSheet();
+
+  // ---- the hand of three ideas ----
+  const sentence = d => d.bits.map(([k, s]) => k === "t" ? esc(s) : `<span class="hw ${k}">${esc(s)}</span>`).join("").replace(/^What if /, '<span class="lead">What if</span> ');
+  function renderHand(animate) {
+    const el = $("hand");
+    if (!S.hand.length) {
+      el.className = "hand empty";
+      el.innerHTML = `<div class="ghost"><p>Answer one quick question on the card. Three ideas land here, built from your answer.</p><button class="pull" type="button" data-any>OR DEAL ME THREE ANYWAY</button></div>`;
+      $("deal").hidden = true; return;
+    }
+    $("deal").hidden = false; el.className = "hand";
+    const card = (d, n) => { const t = byId[d.trig], len = E.text(d).length; return `
+      <article class="icard cut ${n ? "sm" : "hero"}${len > 95 ? " long" : len > 62 ? " mid" : ""}" style="--fam:${paper(d.trig)}" data-n="${n}"><div class="in">
+        <p class="fam"><span>MOVE ${String(t.no).padStart(2, "0")} OF 23</span><span>${esc(DATA.families[t.family].name.toUpperCase())}</span></p>
+        <h3 class="nm">${esc(t.name)}</h3>
+        <p class="pl">${esc(t.plain)}</p>
+        <p class="wi">${sentence(d)}</p>
+        <svg viewBox="0 0 124 80" role="img" aria-label="${esc(t.plain)}, shown on a ${ART.noun(d.obj)}">${ART.art(t.id, DARK, d.obj)}</svg>
+        ${d.borrowed ? `<p class="borrow">A borrowed subject. Answer a question to get ideas about your own stuff.</p>` : ""}
+        <p class="as">Try it as <b>${esc(d.form[0])}</b>, <button type="button" data-act="form" aria-label="Suggest another way to make it">or…</button></p>
+        <div class="acts"><button class="tool primary" type="button" data-act="move">Next move &rarr;</button><button class="tool" type="button" data-act="end">New ending</button><button class="tool" type="button" data-act="keep">Keep it</button></div>
+      </div></article>`; };
+    el.innerHTML = card(S.hand[0], 0) + `<div class="side">${S.hand.slice(1).map((d, i) => card(d, i + 1)).join("")}</div>`;
+    if (animate && !reduce) el.querySelectorAll(".icard").forEach((c, n) => c.animate(
+      [{ transform: "translate(-60px,-30px) rotate(-12deg)", opacity: 0 }, { transform: getComputedStyle(c).transform, opacity: 1 }], { duration: 340, delay: n * 90, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
+    store();
+  }
+  function flip(n) { if (reduce) return; const c = $("hand").querySelector(`[data-n="${n}"]`); if (c) c.animate([{ transform: "translateY(-10px) rotate(3deg)", opacity: .3 }, { transform: getComputedStyle(c).transform, opacity: 1 }], { duration: 260, easing: "ease-out" }); }
+  function dealNow() { S.hand = E.deal(S.stuff, 3, { seen, focus: focusItem() }).map(dress); renderHand(true); }
+  const subjOf = d => ({ text: d.s, kind: d.kind, id: d.sid, q: d.q, borrowed: d.borrowed });
+  $("deal").addEventListener("click", dealNow);
+  $("hand").addEventListener("click", e => {
+    if (e.target.closest("[data-any]")) { dealNow(); return; }
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const n = +b.closest(".icard").dataset.n, d = S.hand[n], act = b.dataset.act;
+    if (act === "form") { d.form = newForm(d.form); renderHand(); return; }
+    if (act === "end") { S.hand[n] = Object.assign(E.make(subjOf(d), d.trig, S.stuff, seen), { form: d.form, obj: d.obj }); renderHand(); flip(n); return; }
+    if (act === "move") { S.hand[n] = dress(E.make(subjOf(d), E.nextTrig(d.kind, S.hand.map(x => x.trig)), S.stuff, seen)); renderHand(); flip(n); return; }
+    if (act === "keep") {
+      if (S.kept.length >= MAXKEPT) { say(`You have ${MAXKEPT} kept. Remove one to keep this.`); return; }
+      S.kept.push(Object.assign({}, d, { what: E.text(d), why: "", how: `As ${d.form[0]}, with ${d.form[1]}.`, step: "" }));
+      S.pick = S.kept.length - 1; S.moreWhy = false;
+      const subj = focusItem() || (S.stuff.length ? subjOf(d) : null);
+      S.hand[n] = subj ? dress(E.make(subj, E.nextTrig(subj.kind, S.hand.map(x => x.trig)), S.stuff, seen)) : E.deal([], 1, { seen }).map(dress)[0];
+      renderHand(); flip(n); renderKept(); renderPitch();
+      say(S.kept.length === 1 ? "Kept. Your pitch sheet is below. Keep dealing, or scroll down." : "Kept. Tap a kept idea to work on it.");
+    }
   });
-  strip.addEventListener("input", () => { if (openTab) renderSheet(); });
+
+  // ---- all 23 moves ----
+  const dlg = $("spread");
+  $("spreadBody").innerHTML = Object.entries(DATA.families).map(([f, fam]) => `
+    <section style="--fam:${PAPER[f]}"><h3>${esc(fam.name.toUpperCase())}<span>${esc(fam.blurb)}</span></h3>
+    <div class="minis">${T.filter(t => t.family === f).map(t => `<button class="mini" type="button" data-pick="${t.id}"><small>No. ${String(t.no).padStart(2, "0")}</small><b>${esc(t.name)}</b><svg viewBox="0 0 124 80" aria-hidden="true">${ART.art(t.id, DARK, ART.objects[t.no % ART.objects.length])}</svg><span>${esc(t.plain)}</span></button>`).join("")}</div></section>`).join("");
+  function moveSubject(trig) {
+    const ok = x => x && E.variants(trig, x.kind).length;
+    const f = focusItem(); if (ok(f)) return f;
+    const mine = S.stuff.filter(ok); if (mine.length) return E.pick(mine);
+    const h = S.hand.map(subjOf).filter(ok); if (h.length) return h[0];
+    return { text: E.pick(ENG.starters.t), kind: "t", borrowed: true };
+  }
+  $("movesBtn").addEventListener("click", () => { $("spreadNote").textContent = "Every move is a way to change a subject. The little drawings show each one. Tap a move to try it on your stuff."; dlg.showModal(); });
+  $("closeSpread").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => {
+    if (e.target === dlg) dlg.close();
+    const p = e.target.closest("[data-pick]"); if (!p) return;
+    dlg.close();
+    const d = dress(E.make(moveSubject(p.dataset.pick), p.dataset.pick, S.stuff, seen));
+    if (S.hand.length) S.hand[0] = d; else S.hand = [d].concat(E.deal(S.stuff, 2, { seen, focus: focusItem() }).map(dress));
+    renderHand(); flip(0);
+  });
 
   // ---- kept ideas ----
   function renderKept() {
-    $("keepEmpty").hidden = S.kept.length > 0;
-    $("scraps").innerHTML = S.kept.map((k, n) => {
-      const t = byId[k.id], [a, b] = parts(t);
-      return `<div class="scrap${k.id === S.cur ? " on" : ""}" style="--fam:${INK[t.family]}">
-        <button class="open" type="button" data-open="${n}"><b>${esc(t.name)}</b><span>${esc(a)}${esc(k.answer || "___")}${esc(b)}</span></button>
-        <button class="x" type="button" data-drop="${n}" aria-label="Remove ${esc(t.name)}">×</button></div>`;
-    }).join("");
+    $("keepers").hidden = !S.kept.length; $("pitchWrap").hidden = !S.kept.length;
+    $("keptNote").textContent = S.kept.length > 1 ? "Tap one to work on it. Which surprises you most?" : "";
+    $("scraps").innerHTML = S.kept.map((k, n) => `<div class="scrap${n === S.pick ? " on" : ""}" style="--fam:${paper(k.trig)}">
+      <button class="open" type="button" data-open="${n}" aria-pressed="${n === S.pick}"><b>${esc(byId[k.trig].name)}</b><span>${esc(k.what)}</span></button>
+      <button class="x" type="button" data-drop="${n}" aria-label="Remove this idea">×</button></div>`).join("");
+    store();
   }
   $("scraps").addEventListener("click", e => {
     const o = e.target.closest("[data-open]"), d = e.target.closest("[data-drop]");
-    if (o) choose(S.kept[+o.dataset.open].id);
-    if (d) { S.kept.splice(+d.dataset.drop, 1); store(); renderKept(); }
-  });
-  $("keepBtn").addEventListener("click", () => {
-    const ans = (S.answers[S.cur] || "").trim();
-    if (!ans) { say("Finish the \"what if\" first, then keep it."); strip.querySelector('[data-field="answer"]').focus(); return; }
-    if (S.kept.some(k => k.id === S.cur)) { say("Already kept. Pull another card."); return; }
-    if (S.kept.length >= 3) { say("You have three. Remove one to keep this."); return; }
-    S.kept.push({ id: S.cur, answer: ans }); store(); renderKept();
-    say(S.kept.length === 3 ? "Three ideas kept. Which one surprises you most?" : "Kept. Pull another card.");
+    if (o) { S.pick = +o.dataset.open; S.moreWhy = false; }
+    if (d) { S.kept.splice(+d.dataset.drop, 1); S.pick = Math.min(S.pick, S.kept.length - 1); if (S.pick < 0 && S.kept.length) S.pick = 0; }
+    if (o || d) { renderKept(); renderPitch(); }
   });
 
-  // ---- all 23 ----
-  const dlg = $("spread");
-  $("spreadBody").innerHTML = Object.entries(DATA.families).map(([f, fam]) => `
-    <section style="--fam:${INK[f]}"><h3>${esc(fam.name.toUpperCase())}<span>${esc(fam.blurb)}</span></h3>
-    <div class="minis">${T.filter(t => t.family === f).map(t => `<button class="mini" type="button" data-pick="${t.id}"><small>No. ${String(t.no).padStart(2, "0")}</small><b>${esc(t.name)}</b><svg viewBox="0 0 124 80" aria-hidden="true">${ART.art(t.id, INK[t.family])}</svg><span>${esc(t.plain)}</span></button>`).join("")}</div></section>`).join("");
-  $("spreadBtn").addEventListener("click", () => dlg.showModal());
-  $("closeSpread").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); const p = e.target.closest("[data-pick]"); if (p) { dlg.close(); choose(p.dataset.pick); } });
-
-  $("pull").addEventListener("click", pull);
-  $("pile").addEventListener("click", pull);
-
-  // ---- messages ----
-  let msgT = 0;
-  function say(t) { $("msg").textContent = t; clearTimeout(msgT); msgT = setTimeout(() => $("msg").textContent = "", 5000); }
-
-  // ---- the sentence as text ----
-  function sentenceBits() {
-    const t = byId[S.cur], [a, b] = parts(t), v = x => (x || "").trim() || "___";
-    return [
-      ["txt", "I want to make art about "], ["fill", v(S.subject)], ["txt", " because "], ["fill", v(S.why)], ["txt", ". "],
-      ["trig", t.name + ":"], ["txt", " " + a], ["fill", v(S.answers[t.id])], ["txt", b + " I'll make it with "], ["fill", v(S.how)], ["txt", "."]
-    ];
+  // ---- the pitch sheet: what, why, how, first step ----
+  const cur = () => S.kept[S.pick];
+  const hasMat = (k, m) => k.how.toLowerCase().includes(m.toLowerCase());
+  function whyIds(k) {
+    const q = k.q && qById[k.q];
+    const first = [...new Set([...(q ? q.why : []), ...(ENG.triggerWhy[k.trig] || []), "think", "remember", "laugh"])].slice(0, 4);
+    return S.moreWhy ? first.concat(ENG.whys.map(w => w[0]).filter(id => !first.includes(id))) : first;
   }
-  $("copyBtn").addEventListener("click", async () => {
-    const txt = sentenceBits().map(x => x[1]).join("") + (S.name.trim() ? `\n- ${S.name.trim()}` : "");
-    try { await navigator.clipboard.writeText(txt); say("Copied. Paste it into your class doc."); }
-    catch (e) { say("Couldn't copy here. Select the words on the strip and copy them yourself."); }
+  const fld = (f, ph, label) => `<div class="fld" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="${label}" data-f="${f}" data-ph="${ph}"></div>`;
+  function renderHelp() {
+    const k = cur(); if (!k) return;
+    $("whyHelp").innerHTML = `<p>Not sure why? Tap the closest reason, then change the words.</p>
+      <div class="whys">${whyIds(k).map(id => `<button class="why" type="button" data-why="${id}"><b>${esc(WHY[id][1])}</b><span>because ${esc(WHY[id][2])}</span></button>`).join("")}</div>
+      ${S.moreWhy ? "" : `<button class="more" type="button" data-more>show all ${ENG.whys.length} reasons artists make art</button>`}`;
+    const sh = shelf();
+    $("howHelp").innerHTML = !S.moreHow ? `<button class="more" type="button" data-mats>open the materials shelf</button>` : `<p>Tap to add or take away. Mixing two is often better.</p>
+      ${Object.keys(ENG.shelves).length > 1 ? `<div class="shelfpick" role="group" aria-label="Which shelf">${Object.entries(ENG.shelves).map(([id, v]) => `<button type="button" data-shelf="${id}" aria-pressed="${id === S.shelf}">${esc(v.name)}</button>`).join("")}</div>` : ""}
+      ${Object.entries(sh.groups).map(([g, xs]) => `<div class="grp"><b>${esc(g)}</b>${xs.map(x => `<button class="chip${hasMat(k, x) ? " on" : ""}" type="button" data-mat="${esc(x)}" aria-pressed="${hasMat(k, x)}">${esc(x)}</button>`).join("")}</div>`).join("")}
+      <div class="grp"><b>Push it further</b></div><ul class="push">${sh.push.map(([t, q]) => `<li><b>${esc(t)}.</b> ${esc(q)}</li>`).join("")}</ul>`;
+  }
+  function renderPitch() {
+    const k = cur(); if (!k) return;
+    const t = byId[k.trig];
+    $("sheet").style.setProperty("--pap", paper(k.trig));
+    $("sheet").innerHTML = `
+      <header><h2>MY PITCH</h2><span>${esc(t.name.toUpperCase())}: ${esc(t.plain.toLowerCase())}</span></header>
+      <div class="row"><span class="lb">WHAT</span>${fld("what", "what I am going to make", "What I am going to make")}
+        <div class="help"><p>This is the machine's sentence. Change the words until it sounds like you.</p></div></div>
+      <div class="row"><span class="lb">WHY</span>${fld("why", "because…", "Why I want to make it")}<div class="help" id="whyHelp"></div></div>
+      <div class="row"><span class="lb">HOW</span>${fld("how", "what I will make it with", "How I will make it")}<div class="help" id="howHelp"></div></div>
+      <div class="row"><span class="lb">SKETCH</span><div>
+        <ul class="asks">${t.ask.map(q => `<li>${esc(q)}</li>`).join("")}</ul>
+        <div class="sk"><div><b>From far away</b>2 minutes, on paper</div><div><b>Up close</b>2 minutes, no erasing</div><div><b>From a strange angle</b>2 minutes</div></div></div></div>
+      <div class="row"><span class="lb">FIRST</span>${fld("step", "the very first thing I will do next class", "My first step")}</div>
+      <div class="sign">signed <div class="fld" contenteditable="true" spellcheck="false" role="textbox" aria-label="Your name" data-f="name" data-ph="your name"></div></div>`;
+    $("sheet").querySelectorAll("[data-f]").forEach(el => el.textContent = el.dataset.f === "name" ? S.name : k[el.dataset.f] || "");
+    renderHelp();
+  }
+  const sheet = $("sheet");
+  function setFld(f, v) { cur()[f] = v; sheet.querySelector(`[data-f="${f}"]`).textContent = v; store(); }
+  sheet.addEventListener("input", e => {
+    const el = e.target, f = el.dataset && el.dataset.f; if (!f) return;
+    if (!el.textContent.trim() && el.innerHTML !== "") el.innerHTML = "";
+    const v = el.textContent.replace(/\s+/g, " ");
+    if (f === "name") S.name = v; else cur()[f] = v;
+    if (f === "what") { const s = $("scraps").querySelector(`[data-open="${S.pick}"] span`); if (s) s.textContent = v; }
+    if (f === "how") sheet.querySelectorAll("[data-mat]").forEach(b => { const on = hasMat(cur(), b.dataset.mat); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    store();
   });
-  $("clearBtn").addEventListener("click", () => {
-    if (!confirm("Clear your subject, answers and kept ideas?")) return;
-    S = { subject: "", why: "", how: "", name: "", shelf: S.shelf, cur: S.cur, bag: S.bag, answers: {}, kept: [] };
-    document.querySelectorAll('#strip .fill').forEach(el => el.innerHTML = "");
-    store(); showCard(false);
+  sheet.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.f) { e.preventDefault(); e.target.blur(); } });
+  sheet.addEventListener("paste", e => {
+    if (!(e.target.dataset && e.target.dataset.f)) return;
+    e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " "));
+  });
+  sheet.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const k = cur();
+    if (b.dataset.why) { setFld("why", "Because " + WHY[b.dataset.why][2] + "."); say("Now change the words so the reason is yours."); }
+    else if ("more" in b.dataset) { S.moreWhy = true; renderHelp(); }
+    else if ("mats" in b.dataset) { S.moreHow = true; renderHelp(); }
+    else if (b.dataset.shelf) { S.shelf = b.dataset.shelf; store(); renderHelp(); }
+    else if (b.dataset.mat) {
+      const m = b.dataset.mat, rx = new RegExp("(,? (and|plus) |, ?)?" + m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      const how = hasMat(k, m) ? k.how.replace(rx, "") : (k.how.replace(/[.\s]+$/, "") + (k.how.trim() ? ", plus " : "") + m + ".");
+      setFld("how", how.replace(/\s+/g, " ").replace(/^[,\s]+/, "").trim()); renderHelp();
+    }
   });
 
-  // ---- save as picture: the strip and card drawn on a piece of mat ----
+  // ---- words out: copy, print, picture ----
+  const v = x => (x || "").trim();
+  const rows = k => [["WHY", v(k.why)], ["WHAT", v(k.what)], ["HOW", v(k.how)], ["FIRST STEP", v(k.step)]];
+  $("copyBtn").addEventListener("click", async () => {
+    const k = cur(), t = byId[k.trig];
+    const txt = rows(k).map(([a, b]) => `${a}: ${b || "___"}`).join("\n") + `\n(Move: ${t.name} - ${t.plain.toLowerCase()})` + (v(S.name) ? `\n- ${v(S.name)}` : "");
+    try { await navigator.clipboard.writeText(txt); say("Copied. Paste it into your class doc."); }
+    catch (e) { say("Couldn't copy here. Select the words on the sheet and copy them yourself."); }
+  });
+  $("printBtn").addEventListener("click", () => {
+    const k = cur(), t = byId[k.trig];
+    $("print").innerHTML = `<div class="top"><div><h1>IDEA PITCH</h1><span>Move: ${esc(t.name)} (${esc(t.plain.toLowerCase())})</span></div><span>Name: ${esc(v(S.name)) || "______________________"}</span></div>
+      ${rows(k).map(([a, b]) => `<div class="pr"><b>${a}</b><span>${esc(b)}</span></div>`).join("")}
+      <h2>ASK YOURSELF WHILE YOU SKETCH</h2><ul>${t.ask.map(q => `<li>${esc(q)}</li>`).join("")}</ul>
+      <h2>THREE 2-MINUTE SKETCHES. NO ERASING.</h2>
+      <div class="boxes"><div>From far away</div><div>Up close</div><div>From a strange angle</div></div>
+      <p class="foot">Circle the sketch you want to make. Tell a partner why.</p>`;
+    say("Opening the print box. Choose Letter paper.");
+    setTimeout(() => window.print(), 150);
+  });
+  $("clearBtn").addEventListener("click", () => { $("sure").hidden = false; $("clearBtn").hidden = true; $("clearNo").focus(); });
+  $("clearNo").addEventListener("click", () => { $("sure").hidden = true; $("clearBtn").hidden = false; });
+  $("clearYes").addEventListener("click", () => {
+    S = Object.assign(fresh(), { shelf: S.shelf }); seen.clear(); store();
+    $("sure").hidden = true; $("clearBtn").hidden = false;
+    renderQ(); renderStuff(); renderHand(); renderKept(); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); say("All clear. Start with one quick answer.");
+  });
+
   const dlPromise = window.claude?.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
   async function saveFile(filename, blob) {
     const dl = await dlPromise;
@@ -605,90 +859,76 @@ const ART = (() => {
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     say(`Downloaded ${filename}`);
   }
-
-  function tornRect(g, x, y, w, h, seed) {
-    let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-    g.beginPath(); g.moveTo(x, y);
-    for (let i = 1; i <= 14; i++) g.lineTo(x + w * i / 14, y + (rnd() - .5) * 6);
-    for (let i = 1; i <= 6; i++) g.lineTo(x + w + (rnd() - .5) * 6, y + h * i / 6);
-    for (let i = 13; i >= 0; i--) g.lineTo(x + w * i / 14, y + h + (rnd() - .5) * 6);
-    for (let i = 5; i >= 1; i--) g.lineTo(x + (rnd() - .5) * 6, y + h * i / 6);
-    g.closePath();
-  }
-  function wrapBits(g, bits, size, maxW) {
-    const font = k => k === "fill" ? `${Math.round(size * 1.45)}px "Nanum Pen Script"` : k === "trig" ? `${Math.round(size * .95)}px "Saira Stencil One"` : `400 ${size}px "Libre Franklin"`;
-    const words = []; bits.forEach(([k, s]) => s.split(/(\s+)/).forEach(w => w && words.push({ k, w, sp: /^\s+$/.test(w) })));
-    const lines = [[]]; let x = 0;
-    words.forEach(o => { g.font = font(o.k); o.wd = g.measureText(o.sp ? " " : o.w).width;
-      if (o.sp) { if (x > 0) { lines.at(-1).push(o); x += o.wd; } return; }
-      if (x + o.wd > maxW && x > 0) { const L = lines.at(-1); while (L.length && L.at(-1).sp) L.pop(); lines.push([]); x = 0; }
-      lines.at(-1).push(o); x += o.wd; });
-    return { lines, font };
+  function wrap(g, text, maxW) {
+    const lines = []; let line = "";
+    text.split(/\s+/).forEach(w => { const tryL = line ? line + " " + w : w; if (g.measureText(tryL).width > maxW && line) { lines.push(line); line = w; } else line = tryL; });
+    if (line) lines.push(line); return lines;
   }
   async function picture() {
-    await Promise.all(['40px "Saira Stencil One"', '40px "Nanum Pen Script"', '400 40px "Libre Franklin"', '800 40px "Libre Franklin"'].map(f => document.fonts.load(f).catch(() => {})));
-    const W = 1800, H = 1100, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const g = cv.getContext("2d"), t = byId[S.cur], famCol = INK[t.family];
-    g.fillStyle = "#2E6A50"; g.fillRect(0, 0, W, H);
-    for (let i = 0; i <= W; i += 40) { g.fillStyle = i % 200 ? "#4F8C70" : "#79B395"; g.fillRect(i, 0, 1.5, H); }
-    for (let j = 0; j <= H; j += 40) { g.fillStyle = j % 200 ? "#4F8C70" : "#79B395"; g.fillRect(0, j, W, 1.5); }
-    g.fillStyle = "#79B395"; g.font = '64px "Saira Stencil One"'; g.fillText("IDEA GENERATOR", 70, 110);
+    await Promise.all(['40px "Saira Stencil One"', '40px "Nanum Pen Script"', '600 40px "Libre Franklin"', '800 40px "Libre Franklin"'].map(f => document.fonts.load(f).catch(() => {})));
+    const k = cur(), t = byId[k.trig], fam = paper(k.trig);
+    const W = 1800, H = 1200, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#10231B"; g.fillRect(0, 0, W, H);
+    for (let i = 0; i <= W; i += 40) { g.fillStyle = i % 200 ? "#1D3A2E" : "#2A5140"; g.fillRect(i, 0, 1.5, H); }
+    for (let j = 0; j <= H; j += 40) { g.fillStyle = j % 200 ? "#1D3A2E" : "#2A5140"; g.fillRect(0, j, W, 1.5); }
+    g.fillStyle = CREAM; g.font = '64px "Saira Stencil One"'; g.fillText("IDEA GENERATOR", 70, 110);
 
-    // the card: name, plain words, the before/after drawing, the caption
-    const svgImg = async (inner, w) => { const im = new Image();
-      im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 80" width="${w}" height="${Math.round(w * 80 / 124)}"><defs>${SHOE_DEF}</defs>${inner}</svg>`);
-      try { await im.decode(); return im; } catch (e) { return null; } };
-    const [imB, imA] = await Promise.all([svgImg(ART.before, 360), svgImg(ART.art(t.id, famCol), 660)]);
-    g.save(); g.translate(90, 190); g.rotate(-.035);
+    // the move card
+    const im = new Image();
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 80" width="744" height="480"><defs>${SHOE_DEF}</defs><g style="--shoe:#F6F0E0;--sole:#F6F0E0;--line:#17171A">${ART.art(t.id, DARK, k.obj)}</g></svg>`);
+    const art = await im.decode().then(() => im, () => null);
+    g.save(); g.translate(80, 200); g.rotate(-.035);
     g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 24; g.shadowOffsetY = 12;
-    const cp = wrapBits(g, [["fill", t.example]], 22, 380);
-    const panelH = 160 + cp.lines.length * 34;
-    const ch = 232 + panelH + 30;
-    g.fillStyle = "#F7F3E8"; g.beginPath(); g.roundRect(0, 0, 470, ch, 14); g.fill(); g.shadowColor = "transparent";
-    g.fillStyle = "#77725F"; g.font = '600 22px "Libre Franklin"'; g.fillText(`No. ${String(t.no).padStart(2, "0")} of 23`, 36, 66);
-    g.fillStyle = famCol; g.font = '78px "Saira Stencil One"';
-    let ns = 78; while (g.measureText(t.name).width > 400 && ns > 40) { ns -= 4; g.font = `${ns}px "Saira Stencil One"`; }
-    g.fillText(t.name, 34, 150);
-    g.fillStyle = "#1E1E1C"; let ps = 32; g.font = `800 ${ps}px "Libre Franklin"`;
-    while (g.measureText(t.plain).width > 400 && ps > 20) { ps -= 2; g.font = `800 ${ps}px "Libre Franklin"`; }
-    g.fillText(t.plain, 36, 202);
-    g.fillStyle = "#EDF3EE"; g.fillRect(34, 226, 402, panelH);
-    g.fillStyle = "#D6E4DA"; for (let x = 34; x < 436; x += 14) g.fillRect(x, 226, 1, panelH); for (let y = 226; y < 226 + panelH; y += 14) g.fillRect(34, y, 402, 1);
-    if (imB) g.drawImage(imB, 44, 262, 120, 77);
-    g.fillStyle = famCol; g.font = '40px "Saira Stencil One"'; g.fillText("→", 170, 312);
-    if (imA) g.drawImage(imA, 214, 236, 212, 137);
-    g.fillStyle = "#3E3E3B";
-    cp.lines.forEach((L, n) => { const wd = L.reduce((s2, o) => s2 + o.wd, 0); let x = 235 - wd / 2; L.forEach(o => { g.font = cp.font(o.k); g.fillText(o.w, x, 404 + n * 34); x += o.wd; }); });
+    g.fillStyle = fam; g.fillRect(0, 0, 450, 520); g.shadowColor = "transparent";
+    g.fillStyle = DARK; g.font = '800 22px "Libre Franklin"'; g.fillText(`Move ${String(t.no).padStart(2, "0")} of 23`, 34, 62);
+    g.fillStyle = DARK; let ns = 72; g.font = `${ns}px "Saira Stencil One"`;
+    while (g.measureText(t.name).width > 385 && ns > 36) { ns -= 4; g.font = `${ns}px "Saira Stencil One"`; }
+    g.fillText(t.name, 32, 142);
+    g.fillStyle = "#1E1E1C"; g.font = '800 30px "Libre Franklin"'; g.fillText(t.plain, 34, 190);
+    if (art) g.drawImage(art, 40, 232, 370, 239);
     g.restore();
-    g.save(); g.translate(325, 178); g.rotate(.05); g.fillStyle = "rgba(232,214,170,.9)"; g.fillRect(-60, -16, 120, 34); g.restore();
 
-    // the strip
-    const sx = 640, sw = 1080, maxW = sw - 110; let size = 44, lay;
-    for (; size >= 26; size -= 2) { lay = wrapBits(g, sentenceBits(), size, maxW); if (lay.lines.length * size * 2.05 < 700) break; }
-    const lh = size * 2.05, sh = lay.lines.length * lh + 80 + (S.name.trim() ? lh : 0), sy = Math.max(190, (H - sh) / 2 + 30);
-    g.save(); g.translate(sx, sy); g.rotate(.01);
-    g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 20; g.shadowOffsetY = 10;
-    tornRect(g, 0, 0, sw, sh, 7); g.fillStyle = "#F7F3E8"; g.fill(); g.shadowColor = "transparent";
-    lay.lines.forEach((L, n) => {
-      let x = 55; const y = 40 + lh * (n + .72);
-      L.forEach(o => {
-        g.font = lay.font(o.k);
-        if (o.k === "fill") { g.fillStyle = "#9A968A"; g.fillRect(x - 4, y + 8, o.wd + 8, 2.5); }
-        g.fillStyle = o.k === "fill" ? "#3E3E3B" : o.k === "trig" ? famCol : "#1E1E1C";
-        if (!o.sp) g.fillText(o.w, x, y); x += o.wd;
-      });
+    // the pitch sheet
+    const px = 600, pw = 1120, tx = 250, maxW = pw - tx - 60, list = rows(k).filter(r => r[1]);
+    let size = 60, lay, lh, total;
+    for (; size >= 30; size -= 3) {
+      g.font = `${size}px "Nanum Pen Script"`; lh = size * 1.12;
+      lay = list.map(([a, b]) => [a, wrap(g, b, maxW)]);
+      total = lay.reduce((s, r) => s + r[1].length * lh + size * .7, 0);
+      if (total < 860) break;
+    }
+    const ph = total + 150 + (v(S.name) ? lh : 0), py = Math.max(170, (H - ph) / 2 + 30);
+    g.save(); g.translate(px, py); g.rotate(.006);
+    g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 22; g.shadowOffsetY = 12;
+    g.fillStyle = CREAM; g.fillRect(0, 0, pw, ph); g.shadowColor = "transparent";
+    g.fillStyle = fam; g.fillRect(0, 0, 44, ph);
+    g.fillStyle = DARK; g.font = '56px "Saira Stencil One"'; g.fillText("MY PITCH", 86, 84);
+    let y = 120;
+    lay.forEach(([a, lines]) => {
+      g.fillStyle = DARK; g.font = `${a.length > 4 ? 24 : 34}px "Saira Stencil One"`; g.fillText(a, 86, y + lh * .78);
+      g.font = `${size}px "Nanum Pen Script"`;
+      lines.forEach((L, n) => { const yy = y + lh * (n + .78); g.fillStyle = DARK; g.fillRect(tx - 6, yy + 10, maxW + 12, 2.5); g.fillStyle = DARK; g.fillText(L, tx, yy); });
+      y += lines.length * lh + size * .7;
     });
-    if (S.name.trim()) { g.font = `${Math.round(size * 1.45)}px "Nanum Pen Script"`; g.fillStyle = "#3E3E3B"; g.textAlign = "right"; g.fillText("- " + S.name.trim(), sw - 55, sh - 40); g.textAlign = "left"; }
+    if (v(S.name)) { g.font = `${size}px "Nanum Pen Script"`; g.fillStyle = "#3E3E3B"; g.textAlign = "right"; g.fillText("- " + v(S.name), pw - 60, y + lh * .6); g.textAlign = "left"; }
     g.restore();
     return cv;
   }
   $("saveBtn").addEventListener("click", async () => {
     say("Making your picture...");
     const cv = await picture(), blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const slug = (S.name.trim() || "my").replace(/[^\w-]+/g, "-").slice(0, 30);
-    await saveFile(`${slug}-idea.png`, blob);
+    await saveFile(`${(v(S.name) || "my").replace(/[^\w-]+/g, "-").slice(0, 30)}-idea-pitch.png`, blob);
   });
 
-  if (!S.cur) pull(); else showCard(false);
+  // ---- a filled-in example for showing the class: add ?demo to the address ----
+  if (demo) {
+    S.stuff = [["my earbuds", "t", "pocket"], ["my grandmother's dumplings", "t", "food"], ["the bus driver", "b", "barely"], ["the basketball court", "p", "weekly"]].map(([text, kind, q], n) => ({ id: "d" + n, text, kind, q }));
+    S.hand = E.deal(S.stuff, 3, { seen }).map(dress);
+    const d = dress(E.make(S.stuff[1], "scale", S.stuff, seen));
+    S.kept = [Object.assign({}, d, { what: E.text(d), why: "Because I want to remember Sunday afternoons in her kitchen.", how: `As ${d.form[0]}, with ${d.form[1]}.`, step: "" })]; S.pick = 0;
+  }
+
+  renderQ(); renderStuff(); renderHand(false); renderKept(); renderPitch();
 })();
 </script>
