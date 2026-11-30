@@ -684,7 +684,7 @@ if (typeof module !== "undefined") module.exports = makeEngine;
   const fresh = () => ({ stuff: [], focus: null, hand: [], kept: [], pick: -1, name: "", shelf: "any", asked: [], q: "pocket", own: false, ownKind: "t", moreWhy: false, mode: "stuff", mats: [], myMat: null });
   let S = fresh();
   if (!demo) try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && Array.isArray(saved.stuff)) S = Object.assign(S, saved); } catch (e) {}
-  if (location.hash === "#tas") S.shelf = "tas";
+  if (location.hash === "#school") S.shelf = "school";
   if (!ENG.shelves[S.shelf]) S.shelf = "any";
   if (!qById[S.q]) S.q = "pocket";
   S.hand = (S.hand || []).filter(d => d && byId[d.trig]);
@@ -692,7 +692,7 @@ if (typeof module !== "undefined") module.exports = makeEngine;
   if (S.pick >= S.kept.length) S.pick = S.kept.length - 1;
   // ---- materials (Start with a material) ----
   const MT = ENG.materials, MQ = MT.qualities, MAT = Object.fromEntries(MT.list.map(m => [m.id, m])), MAXMATS = 3;
-  const matVisible = id => MAT[id] && (!MAT[id].school || S.shelf === "tas");
+  const matVisible = id => MAT[id] && (!MAT[id].school || S.shelf === "school");
   if (S.mode !== "mat") S.mode = "stuff";
   S.mats = (Array.isArray(S.mats) ? S.mats : []).filter(matVisible).slice(0, MAXMATS);
   if (!(S.myMat && typeof S.myMat.text === "string" && Array.isArray(S.myMat.q))) S.myMat = null;
